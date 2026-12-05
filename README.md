@@ -7,12 +7,14 @@ Read-only by design: this tool never asks for your private key, seed phrase, wal
 ## What it checks
 
 **Link mode (`--url`)**
-- Suspicious TLDs (`.xyz`, `.top`, `.click`, …) that phishing uses far more than average
+- Suspicious TLDs (`.xyz`, `.top`, `.click`, `.shop`, `.cfd`, `.xin`, …) that phishing uses far more than average
 - Homograph / lookalike domains — punycode (`xn--`) and Cyrillic/Greek letters pretending to be Latin ones
-- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, …)?
+- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, Chainlink, Base, Sui, TON, pump.fun, … — 136 official domains as of v1.0.3)?
+- Brand name used inside a different domain (`uniswap-claim-free.xyz`, `jupiter-claim.ag`, `uniswapclaim.xyz`, `ensairdrop.com`) or as a subdomain of one (`uniswap.org.evil.com`) — the brand is real, the domain is not. The check uses the project's real name as well as its domain label, so it also catches Jupiter (`jup.ag`) and ENS (`ens.domains`); short brands only match as a whole token, so `consensus.xyz` is not flagged for "ens". A brand glued to a scam word with no separator (`uniswapclaim`, `ensairdrop`) is flagged too — but a brand inside an ordinary word is not, so `python.org`, `database.com` and `lenscrafters.com` no longer false-positive.
+- Domain parsing that understands two-label public suffixes (`uniswap.co.uk` is Uniswap's brand on a different domain, not `co.uk`)
 - URL shorteners hiding the real destination
-- Redirect chains that land on a different domain
-- Domain age via RDAP (brand-new domains are the #1 airdrop-scam signal)
+- Redirect chains that land on a different domain (a shortener redirecting is expected, so it is noted, not double-scored)
+- Domain age via RDAP (brand-new domains are the #1 airdrop-scam signal); a registry answering "not found" is reported as unregistered, not as "unknown"
 - Plain HTTP, raw IP addresses, deep subdomain chains
 
 **Contract mode (`--contract`)**
@@ -56,7 +58,8 @@ Heuristics catch **common** scams, not all of them. A LOW score is not a guarant
 
 - A scammer can buy an old domain, verify a contract, or copy a legit token's code.
 - Some legit projects have centralised controls by design — USDC, for example, has `mint`, `blacklist` and `pause` because it is a fiat-backed stablecoin. The tool flags the *capability*; you decide whether it fits the project.
-- Domain age depends on RDAP, which some networks block — when it cannot be checked the tool says so instead of guessing.
+- Domain age depends on RDAP, which some networks block — when it cannot be checked the tool says so instead of guessing. It tries the IANA bootstrap (`rdap.org`) first, then the registry directly (Verisign for `.com`/`.net`, CentralNic for `.xyz` and friends). Two registry limits remain from testing: `.org` RDAP (Public Interest Registry) answers 403 "request blocked" from some VMs, and `.uk` RDAP (Nominet) rate-limits some IPs with 429 — so `.org`/`.uk` ages often stay unknown. Raw WHOIS (port 43) is not a fallback: sandboxed environments typically block non-HTTP TCP.
+- For short links the tool flags the shortener and shows where it resolves to, but does not score the final destination — expand the link yourself before trusting it.
 - This tool cannot detect honeypots or malicious logic hidden in verified source code. If you cannot read Solidity, treat any contract you do not recognise as untrusted.
 
 Rules that never change, whatever the score says:
@@ -65,6 +68,27 @@ Rules that never change, whatever the score says:
 2. **Never sign a blind transaction.** If you cannot read what a signature does, close the tab.
 3. **Verify the link from the project's official X / Discord / docs** — not from a random reply or DM.
 4. When in doubt, use a fresh burner wallet with almost no funds for airdrop claims.
+
+## Changelog
+
+**v1.0.3** (2026-12-04) — domains + patterns + brand-check fix:
+- Known official domains extended from 96 to 136: Binance US, MEXC, BitMart, BingX, HTX, CoinEx, Bitstamp, Bitfinex, Upbit, Bithumb, Rocket Pool, Kelp DAO, Karak, Swell, Solayer, Sanctum, pump.fun, TON, World, Soneium, Abstract, MegaETH, Eclipse, Movement, Safe, Zerion, DeBank, Dune, Nansen, Arkham, BscScan, PolygonScan, Arbiscan, BaseScan, Solflare, Backpack, The Graph, Alchemy, Infura, WalletConnect. Every addition also extends typo-squat and brand-abuse coverage.
+- Suspicious TLDs extended from 72 to 76: `.beer` (Interisle Phishing Trends Feb–Apr 2026: credential-theft brand impersonation, same ~1-in-5 rate class as `.garden`), `.biz` (top-6 gTLD for phishing counts, Interisle/Cybercrime Information Center 2026), `.asia` (top-6 gTLD for spam in the same data), `.su` (long-documented unregulated ccTLD, frequent phishing/malware host). `.cn`/`.ru`/`.co`/`.me` deliberately not added — high abuse counts but overwhelmingly legitimate registrations.
+- Bug fix: the brand-name check matched the brand as a raw substring of the domain, so legit sites false-positived to MEDIUM (30) — `python.org` (Pyth), `database.com` (Base), `lenscrafters.com` (Lens), `scrolling.com` (Scroll), `blurt.blog` (Blur) — while `ensairdrop.com` scored LOW (10) and slipped through because short brands only matched as whole tokens. A brand glued inside one token now counts only when the rest of the token is a scam word (`claim`, `airdrop`, `free`, `giveaway`, …), so `uniswapclaim.xyz` and `ensairdrop.com` are caught and `python.org`/`database.com` are not.
+- Test suite extended 26 → 30 tests: new official domains, new TLDs, new typo-squat variants (doubled letter, transposition, one-char-off against the new domains), and regression tests for both sides of the brand-check fix.
+
+**v1.0.2** (2026-12-03) — domains + patterns:
+- Known official domains extended from 36 to 96: Chainlink, Avalanche, Polygon, Cosmos, NEAR, Aptos, Sui, Celestia, Base, Blast, Scroll, Mantle, Linea, Taiko, Berachain, Monad, Osmosis, THORChain, Fuel, dYdX, GMX, Compound, MakerDAO, Sky, Frax, Morpho, Ondo, Synthetix, Pyth, Stargate, Across, Jito, Marinade, Kamino, Orca, Drift, Hyperliquid, Renzo, Puffer, Symbiotic, deBridge, Galxe, Zealy, Birdeye, Tensor, Polymarket, Zora, Farcaster, Lens, Rabby, Trust Wallet, Ledger, Trezor, OKX, Bybit, KuCoin, Gate.io, Crypto.com, Gemini, Bitget. Every addition also extends typo-squat coverage.
+- Suspicious TLDs extended from 43 to 72: `.shop`, `.link`, `.club`, `.store`, `.space`, `.website`, `.tech`, `.press`, `.host`, `.monster`, `.pro`, `.art`, `.fan`, `.love`, `.wiki`, `.ink`, `.lol`, `.uno`, `.vip`, `.one`, `.bond`, `.casa`, `.pw`, `.cc`, `.cfd`, `.xin`, `.qpon`, `.garden`, `.digital` — grounded in Spamhaus / Interisle abuse rankings (e.g. `.cfd` 17.5% of its zone listed, `.xin` worst per-capita phishing score, `.pro` 1,200 phishing domains per 10k) and aligned with the CentralNic RDAP list already in the code.
+- Bug fix: the brand-name check only used the domain's first label and skipped brands under 4 chars, so Jupiter (`jup.ag`) and ENS (`ens.domains`) had no brand protection — `jupiter-claim.ag` and `ens-airdrop.com` scored LOW (10) and slipped through. The check now also uses the project name, and short brands match only as a whole token/label (so `consensus.xyz` is not flagged for "ens").
+- New offline test suite: `test_airdrop_checker.py` (26 tests, mocked network) covering the uniswap.org LOW case, typo-squat cases, the USDC contract case, and the Jupiter/ENS regression.
+
+**v1.0.1** — audit fixes:
+- Proxy contracts: the implementation is now resolved (Blockscout, then the EIP-1967 / legacy storage slots) *before* the ABI scan, so a proxy Blockscout doesn't list an implementation for no longer has its `mint`/`blacklist`/`pause` silently missed.
+- Scoring: a typo-squat is no longer double-counted with the brand-name check (`uniswapp.org` is MEDIUM 45 again, not 65); a shortener redirecting is no longer double-counted with the redirect check (`bit.ly` links score 15 again).
+- Domain parsing now understands two-label public suffixes (`uniswap.co.uk` is flagged for using the brand, instead of scoring 0), and the brand check also catches the brand as a subdomain label (`uniswap.org.evil.com`).
+- RDAP fallback fixed: Verisign is now queried at the TLD-correct path (`/com/v1/`, `/net/v1/`) instead of `/net/v1/` for every TLD, plus a direct CentralNic fallback for `.xyz` and friends. A registry 404 is now reported as "not registered" instead of "age unknown".
+- `--json` output now includes the `safety_reminders` (text output already had them).
 
 ## License
 

@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Tests for airdrop_checker.py — offline, fully mocked.
+
+URL tests mock the redirect fetch (offline) and the RDAP age lookup, so
+only the local scoring logic is exercised. Contract tests mock the RPC
+node, Sourcify and Blockscout, so they run without network.
+
+    python3 -m unittest test_airdrop_checker.py -v
+    python3 test_airdrop_checker.py
+"""
+
+import unittest
+from unittest.mock import patch
+
+import airdrop_checker as ac
+
+USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+USDC_IMPL = "0x43506849D7C04F9138D1A2050bbF3A0c054402dd"
+USDC_OWNER = "0xfcb19e6a322b27c06842a71e8c725399f049ae3a"
+
+
+def _offline_get(*args, **kwargs):
+    raise ConnectionError("mocked offline")
+
+
+def flag_points(result, needle):
+    """Total points from flags whose message contains `needle`."""
+    return sum(p for p, m in result.get("flags", []) if needle in m)
+
+
+class UrlTestCase(unittest.TestCase):
+    def setUp(self):
+        self._get = patch.object(ac.requests, "get", side_effect=_offline_get)
+        self._age = patch.object(ac, "domain_age_days", return_value=(None, False))
+        self._get.start()
+        self._age.start()
+
+    def tearDown(self):
+        self._get.stop()
+        self._age.stop()
+
+    # --- trusted official domains -------------------------------------------
+    def test_uniswap_org_is_low_trusted(self):
+        r = ac.check_url("https://uniswap.org")
+        self.assertEqual(r["score"], 0)
+        self.assertEqual(r["level"], "LOW")
+        self.assertEqual(r["verdict"], "trusted")
+        self.assertEqual(r["flags"], [])
+
+    def test_official_subdomain_is_trusted(self):
+        r = ac.check_url("https://app.uniswap.org")
+        self.assertEqual(r["score"], 0)
+        self.assertEqual(r["level"], "LOW")
+        self.assertEqual(r["verdict"], "trusted")
+
+    def test_newly_added_official_domains_trusted(self):
+        for url in ("https://chain.link", "https://base.org", "https://sui.io",
+                    "https://hyperliquid.xyz", "https://ledger.com",
+                    "https://avax.network", "https://polymarket.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
+    def test_v103_official_domains_trusted(self):
+        for url in ("https://ton.org", "https://pump.fun", "https://world.org",
+                    "https://safe.global", "https://mexc.com",
+                    "https://bscscan.com", "https://solflare.com",
+                    "https://walletconnect.com", "https://rocketpool.net",
+                    "https://soneium.org", "https://abstract.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
+    # --- typo-squatting ------------------------------------------------------
+    def test_typosquat_distance1(self):
+        for url in ("https://uniswapp.org", "https://lid0.fi"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+                self.assertEqual(r["level"], "MEDIUM")
+
+    def test_typosquat_distance2(self):
+        for url in ("https://uinswap.org", "https://metamask.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
+
+    def test_typosquat_of_newly_added_domain(self):
+        # chain.linx is one char away from the new official chain.link.
+        r = ac.check_url("https://chain.linx")
+        self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+
+    def test_typosquat_variants_v103(self):
+        # New typo-squat variants observed in the wild: doubled letter,
+        # transposition, and one-char-off against the v1.0.3 domains.
+        for url in ("https://tonn.org", "https://pump.funn",
+                    "https://metamaskk.io", "https://binancee.com",
+                    "https://coinbasse.com", "https://solflarre.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+        for url in ("https://abstrcat.xyz", "https://soneuim.org"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
+
+    # --- brand abuse ---------------------------------------------------------
+    def test_brand_inside_other_domain(self):
+        r = ac.check_url("https://uniswap-claim-free.xyz")
+        self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+        self.assertEqual(r["level"], "HIGH")
+
+    def test_brand_as_subdomain_label(self):
+        r = ac.check_url("https://uniswap.org.evil.com")
+        self.assertEqual(flag_points(r, "brand name in a subdomain"), 20, r["flags"])
+
+    def test_jupiter_brand_alias_regression(self):
+        # v1.0.2 bug fix: Jupiter's site is jup.ag, so the brand is
+        # "jupiter", not "jup". Before the fix this scored 10 (LOW).
+        r = ac.check_url("https://jupiter-claim.ag")
+        self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+        self.assertEqual(r["level"], "MEDIUM")
+
+    def test_short_brand_token_match(self):
+        # Short brands (jup, ens, sky) match only as a whole token/label.
+        for url in ("https://jup-claim.ag", "https://ens-claim.com",
+                    "https://sky-airdrop.money"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+                self.assertEqual(r["level"], "MEDIUM")
+
+    def test_short_brand_no_false_positive(self):
+        # "ens" inside "consensus" and "sky" inside "bluesky" are not
+        # whole tokens, so they must NOT trigger the brand check.
+        for url in ("https://consensus.xyz", "https://bluesky-claim.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+
+    def test_brand_substring_no_false_positive_v103(self):
+        # v1.0.3 bug fix: the old raw-substring brand match false-positived
+        # on ordinary words containing a short brand — python.org (Pyth),
+        # database.com (Base), lenscrafters.com (Lens), scrolling.com
+        # (Scroll), blurt.blog (Blur) all scored MEDIUM (30). None of
+        # these may get any brand points now.
+        for url in ("https://python.org", "https://database.com",
+                    "https://lenscrafters.com", "https://scrolling.com",
+                    "https://blurt.blog", "https://baseball-news.com",
+                    "https://worldcoin.org", "https://toncoin.com",
+                    "https://pumpkin-patch.org"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+                self.assertLessEqual(r["score"], 10, r)
+
+    def test_brand_glued_to_scam_word_v103(self):
+        # The same fix must still catch a brand glued to a scam word with
+        # no separator — including short brands, which the old code missed
+        # entirely (ensairdrop.com scored LOW 10 before the fix).
+        for url in ("https://uniswapclaim.xyz", "https://claimuniswap.com",
+                    "https://ensairdrop.com", "https://skyairdrop.money",
+                    "https://pumpclaim.fun", "https://getbase.app"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
+    # --- suspicious TLDs -----------------------------------------------------
+    def test_new_suspicious_tlds(self):
+        for tld in ("shop", "link", "club", "store", "space", "website",
+                    "tech", "press", "host", "monster", "pro", "art", "fan",
+                    "love", "wiki", "ink", "lol", "uno", "vip", "one",
+                    "bond", "casa", "pw", "cc", "cfd", "xin", "qpon",
+                    "garden", "digital", "beer", "biz", "asia", "su"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
+    # --- structural flags ----------------------------------------------------
+    def test_ip_address(self):
+        r = ac.check_url("https://192.168.0.1/airdrop")
+        self.assertEqual(flag_points(r, "raw IP address"), 30, r["flags"])
+        self.assertEqual(r["level"], "MEDIUM")
+
+    def test_url_shortener(self):
+        r = ac.check_url("https://bit.ly/abc123")
+        self.assertEqual(flag_points(r, "URL shortener"), 15, r["flags"])
+
+    def test_plain_http(self):
+        r = ac.check_url("http://example-airdrop.xyz")
+        self.assertEqual(flag_points(r, "plain HTTP"), 10, r["flags"])
+
+    def test_punycode(self):
+        r = ac.check_url("https://xn--uniswap-abc.org")
+        self.assertEqual(flag_points(r, "punycode"), 40, r["flags"])
+        self.assertEqual(r["level"], "HIGH")
+
+    def test_deep_subdomain_chain(self):
+        r = ac.check_url("https://a.b.c.d.example.com")
+        self.assertEqual(flag_points(r, "deep subdomain"), 5, r["flags"])
+
+    def test_free_giveaway_keyword(self):
+        r = ac.check_url("https://example.com/free-airdrop-giveaway")
+        self.assertEqual(flag_points(r, "free / giveaway"), 5, r["flags"])
+
+    def test_clean_unknown_domain_is_low(self):
+        r = ac.check_url("https://not-a-brand.example.com")
+        self.assertEqual(r["score"], 10)  # only "link did not resolve"
+        self.assertEqual(r["level"], "LOW")
+
+    # --- list contents -------------------------------------------------------
+    def test_lists_contain_new_entries(self):
+        for tld in ("shop", "link", "club", "cfd", "xin", "bond", "cc",
+                    "pro", "qpon", "garden", "digital", "beer", "biz",
+                    "asia", "su"):
+            self.assertIn(tld, ac.SUSPICIOUS_TLDS)
+        for domain in ("chain.link", "avax.network", "base.org", "sui.io",
+                       "hyperliquid.xyz", "ledger.com", "dydx.trade",
+                       "ton.org", "pump.fun", "world.org", "safe.global",
+                       "mexc.com", "bscscan.com", "solflare.com",
+                       "rocketpool.net", "walletconnect.com"):
+            self.assertIn(domain, ac.KNOWN_OFFICIAL)
+        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 136)
+        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 76)
+
+
+class HelperTestCase(unittest.TestCase):
+    def test_levenshtein(self):
+        self.assertEqual(ac.levenshtein("kitten", "sitting"), 3)
+        self.assertEqual(ac.levenshtein("", "abc"), 3)
+        self.assertEqual(ac.levenshtein("same", "same"), 0)
+        self.assertEqual(ac.levenshtein("uniswap", "uniswapp"), 1)
+
+    def test_registrable_domain_public_suffixes(self):
+        self.assertEqual(ac.registrable_domain("foo.bar.co.uk"), "bar.co.uk")
+        self.assertEqual(ac.registrable_domain("a.b.c.vercel.app"), "c.vercel.app")
+        self.assertEqual(ac.registrable_domain("uniswap.org"), "uniswap.org")
+        self.assertEqual(ac.registrable_domain("www.bit.ly"), "bit.ly")
+
+
+# --- contract mode (mocked RPC / Sourcify / Blockscout) ----------------------
+
+def _usdc_fetch_json(url, **kwargs):
+    if "sourcify" in url:
+        return {"match": "match"}
+    if "smart-contracts" in url and USDC_IMPL.lower() in url.lower():
+        return {"abi": [{"type": "function", "name": n} for n in
+                        ("mint", "burn", "pause", "unpause", "blacklist",
+                         "transferOwnership", "owner")]}
+    if "smart-contracts" in url:
+        return {"proxy_type": "eip1967",
+                "implementations": [{"address_hash": USDC_IMPL}], "abi": []}
+    if "/tokens/" in url and "/holders" in url:
+        return {"items": [{"value": "6330000000000"},
+                          {"value": "1705000000000"}]}
+    if "/tokens/" in url:
+        return {"total_supply": "100000000000000"}
+    if "/addresses/" in url:
+        return {"is_verified": True}
+    return None
+
+
+def _usdc_rpc(method, params):
+    if method == "eth_getCode":
+        return "0x6080604052"
+    if method == "eth_call":
+        return "0x" + "0" * 24 + USDC_OWNER[2:].lower()
+    if method == "eth_getStorageAt":
+        return "0x" + "0" * 64
+    return None
+
+
+class ContractTestCase(unittest.TestCase):
+    def test_usdc_contract_case(self):
+        # USDC is verified, proxied, and has mint/blacklist/pause by design
+        # (fiat-backed stablecoin) — the tool must surface those
+        # capabilities: proxy +10, mint +15, burn +10, pause +10,
+        # blacklist +15, transferOwnership +5, owner +10 = 75 HIGH.
+        with patch.object(ac, "fetch_json", side_effect=_usdc_fetch_json), \
+                patch.object(ac, "rpc_call", side_effect=_usdc_rpc):
+            r = ac.check_contract(USDC)
+        self.assertEqual(r["score"], 75, r)
+        self.assertEqual(r["level"], "HIGH")
+        self.assertTrue(r["info"]["is_contract"])
+        self.assertTrue(r["info"]["sourcify_verified"])
+        self.assertTrue(r["info"]["blockscout_verified"])
+        self.assertEqual(r["info"]["proxy_implementation"], USDC_IMPL)
+        self.assertEqual(r["info"]["owner"], USDC_OWNER)
+        for fn in ("mint", "burn", "pause", "blacklist", "transferOwnership"):
+            self.assertIn(fn, r["info"]["dangerous_functions"])
+        self.assertEqual(r["info"]["top_holder_pct"], 6.33)
+
+    def test_eoa_address_is_not_a_contract(self):
+        def _rpc(method, params):
+            return "0x" if method == "eth_getCode" else None
+        with patch.object(ac, "fetch_json", return_value=None), \
+                patch.object(ac, "rpc_call", side_effect=_rpc):
+            r = ac.check_contract("0x742d35Cc6634C0532925a3b844Bc454e4438f44e")
+        self.assertEqual(r["score"], 30)
+        self.assertEqual(r["level"], "HIGH")
+        self.assertFalse(r["info"]["is_contract"])
+
+    def test_unverified_contract_flagged(self):
+        def _fetch(url, **kwargs):
+            if "sourcify" in url:
+                return None
+            if "/addresses/" in url:
+                return {"is_verified": False}
+            return None
+        def _rpc(method, params):
+            if method == "eth_getCode":
+                return "0x6080604052"
+            if method == "eth_call":
+                return "0x"
+            if method == "eth_getStorageAt":
+                return "0x" + "0" * 64
+            return None
+        with patch.object(ac, "fetch_json", side_effect=_fetch), \
+                patch.object(ac, "rpc_call", side_effect=_rpc):
+            r = ac.check_contract("0x0000000000000000000000000000000000000001")
+        self.assertEqual(flag_points(r, "NOT verified"), 30, r["flags"])
+        self.assertEqual(r["level"], "MEDIUM")
+
+    def test_invalid_address(self):
+        r = ac.check_contract("not-an-address")
+        self.assertIn("error", r)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

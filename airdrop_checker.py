@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.0"
+VERSION = "1.0.3"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -71,15 +71,154 @@ KNOWN_OFFICIAL = {
     "dexscreener.com": "DEX Screener",
     "coingecko.com": "CoinGecko",
     "coinmarketcap.com": "CoinMarketCap",
+    # Added 2026-12-03 (v1.0.2) — more L1s/L2s, DeFi, wallets, CEXs and
+    # infra. Every entry below is the project's real official domain; adding
+    # one also extends typo-squat coverage, since the distance check runs
+    # against the whole list.
+    "chain.link": "Chainlink",
+    "avax.network": "Avalanche",
+    "polygon.technology": "Polygon",
+    "cosmos.network": "Cosmos",
+    "near.org": "NEAR",
+    "aptosfoundation.org": "Aptos",
+    "sui.io": "Sui",
+    "celestia.org": "Celestia",
+    "base.org": "Base",
+    "blast.io": "Blast",
+    "scroll.io": "Scroll",
+    "mantle.xyz": "Mantle",
+    "linea.build": "Linea",
+    "taiko.xyz": "Taiko",
+    "berachain.com": "Berachain",
+    "monad.xyz": "Monad",
+    "osmosis.zone": "Osmosis",
+    "thorchain.org": "THORChain",
+    "fuel.network": "Fuel",
+    "dydx.trade": "dYdX",
+    "gmx.io": "GMX",
+    "compound.finance": "Compound",
+    "makerdao.com": "MakerDAO",
+    "sky.money": "Sky",
+    "frax.finance": "Frax",
+    "morpho.org": "Morpho",
+    "ondo.finance": "Ondo",
+    "synthetix.io": "Synthetix",
+    "pyth.network": "Pyth",
+    "stargate.finance": "Stargate",
+    "across.to": "Across",
+    "jito.network": "Jito",
+    "marinade.finance": "Marinade",
+    "kamino.finance": "Kamino",
+    "orca.so": "Orca",
+    "drift.trade": "Drift",
+    "hyperliquid.xyz": "Hyperliquid",
+    "renzo.xyz": "Renzo",
+    "puffer.fi": "Puffer",
+    "symbiotic.fi": "Symbiotic",
+    "debridge.finance": "deBridge",
+    "galxe.com": "Galxe",
+    "zealy.io": "Zealy",
+    "birdeye.so": "Birdeye",
+    "tensor.trade": "Tensor",
+    "polymarket.com": "Polymarket",
+    "zora.co": "Zora",
+    "farcaster.xyz": "Farcaster",
+    "lens.xyz": "Lens",
+    "rabby.io": "Rabby",
+    "trustwallet.com": "Trust Wallet",
+    "ledger.com": "Ledger",
+    "trezor.io": "Trezor",
+    "okx.com": "OKX",
+    "bybit.com": "Bybit",
+    "kucoin.com": "KuCoin",
+    "gate.io": "Gate.io",
+    "crypto.com": "Crypto.com",
+    "gemini.com": "Gemini",
+    "bitget.com": "Bitget",
+    # Added 2026-12-04 (v1.0.3) — more CEXs, staking/LSTs, L1s/L2s,
+    # wallets and infra. Every entry below is the project's real official
+    # domain (verified from the project's own site/docs); adding one also
+    # extends typo-squat and brand-abuse coverage.
+    "binance.us": "Binance US",
+    "mexc.com": "MEXC",
+    "bitmart.com": "BitMart",
+    "bingx.com": "BingX",
+    "htx.com": "HTX",
+    "coinex.com": "CoinEx",
+    "bitstamp.net": "Bitstamp",
+    "bitfinex.com": "Bitfinex",
+    "upbit.com": "Upbit",
+    "bithumb.com": "Bithumb",
+    "rocketpool.net": "Rocket Pool",
+    "kelpdao.xyz": "Kelp DAO",
+    "karak.network": "Karak",
+    "swellnetwork.io": "Swell",
+    "solayer.org": "Solayer",
+    "sanctum.so": "Sanctum",
+    "pump.fun": "pump.fun",
+    "ton.org": "TON",
+    "world.org": "World",
+    "soneium.org": "Soneium",
+    "abstract.xyz": "Abstract",
+    "megaeth.com": "MegaETH",
+    "eclipse.xyz": "Eclipse",
+    "movementnetwork.xyz": "Movement",
+    "safe.global": "Safe",
+    "zerion.io": "Zerion",
+    "debank.com": "DeBank",
+    "dune.com": "Dune",
+    "nansen.ai": "Nansen",
+    "arkhamintelligence.com": "Arkham",
+    "bscscan.com": "BscScan",
+    "polygonscan.com": "PolygonScan",
+    "arbiscan.io": "Arbiscan",
+    "basescan.org": "BaseScan",
+    "solflare.com": "Solflare",
+    "backpack.app": "Backpack",
+    "thegraph.com": "The Graph",
+    "alchemy.com": "Alchemy",
+    "infura.io": "Infura",
+    "walletconnect.com": "WalletConnect",
 }
 
-# TLDs abused in phishing far more often than average (APWG / Spamhaus data).
+# TLDs abused in phishing far more often than average (APWG / Spamhaus /
+# Interisle data). Additions 2026-12-03 (v1.0.2): .cfd/.xin/.bond/.cc/.shop/
+# .pro/.qpon/.garden/.digital/.vip are all in Spamhaus/Interisle worst-lists
+# (e.g. .cfd 17.5% of its zone listed, .xin worst per-capita phishing
+# score, .pro 1,200 phishing domains per 10k); .club/.store/.space/.website/
+# .tech/.press/.host/.monster/.art/.fan/.love/.wiki/.ink were already in
+# CENTRALNIC_TLDS below — the two lists are now aligned; .link/.lol/.uno/
+# .one/.casa/.pw are cheap bulk-registration TLDs that recur in abuse data.
+# Additions 2026-12-04 (v1.0.3): .beer (Interisle Phishing Trends Feb–Apr
+# 2026: credential-theft attacks impersonating well-known brands, same
+# ~1-in-5 rate class as .garden), .biz (top-6 gTLD for phishing counts in
+# Interisle/Cybercrime Information Center 2026 data), .asia (top-6 gTLD for
+# spam in the same data), .su (long-documented unregulated ccTLD, frequent
+# phishing/malware host). Deliberately NOT added: .cn/.ru/.co/.me — high
+# abuse counts but overwhelmingly legitimate registrations, so flagging
+# them would drown the signal in noise.
 SUSPICIOUS_TLDS = {
     "xyz", "top", "click", "buzz", "fit", "tk", "ml", "ga", "cf", "gq",
     "zip", "mov", "live", "info", "online", "site", "fun", "icu", "cyou",
     "work", "rest", "cam", "sbs", "quest", "mom", "lat", "bar", "party",
     "trade", "review", "country", "kim", "men", "bid", "win", "loan",
     "racing", "stream", "date", "faith", "cricket", "accountant", "science",
+    "shop", "link", "club", "store", "space", "website", "tech", "press",
+    "host", "monster", "pro", "art", "fan", "love", "wiki", "ink", "lol",
+    "uno", "vip", "one", "bond", "casa", "pw", "cc", "cfd", "xin", "qpon",
+    "garden", "digital", "beer", "biz", "asia", "su",
+}
+
+# Words scammers glue onto a brand to fake a claim page — uniswapclaim,
+# ensairdrop, claimuniswap. Used by the brand check below: a brand glued
+# to one of these inside a single token is a scam pattern, but a brand
+# glued to any other word is not (see the v1.0.3 bug fix).
+SCAM_WORDS = {
+    "claim", "airdrop", "free", "giveaway", "drop", "bonus", "reward",
+    "rewards", "presale", "mint", "win", "gift", "promo", "offer",
+    "earn", "get", "sale", "cash", "money", "profit", "double", "2x",
+    "x2", "token", "tokens", "crypto", "official", "verify", "wallet",
+    "connect", "login", "fund", "funds", "prize", "prizes",
 }
 
 URL_SHORTENERS = {
@@ -146,11 +285,52 @@ def levenshtein(a, b):
 
 
 def registrable_domain(host):
-    """Best-effort registrable domain (last two labels)."""
-    parts = host.lower().rstrip(".").split(".")
+    """Registrable domain, aware of two-label public suffixes.
+
+    Taking just the last two labels is wrong for hosts like
+    uniswap.co.uk (registrable domain is uniswap.co.uk, not co.uk) and
+    foo.vercel.app (foo.vercel.app, not vercel.app). A curated suffix list
+    covers the common cases; anything else falls back to last-two-labels.
+    """
+    host = host.lower().rstrip(".")
+    parts = host.split(".")
     if len(parts) <= 2:
-        return host.lower().rstrip(".")
+        return host
+    if ".".join(parts[-2:]) in PUBLIC_SUFFIXES:
+        return ".".join(parts[-3:])
     return ".".join(parts[-2:])
+
+
+# Two-label public suffixes (country-code second levels and hosting
+# platforms where users get their own third-level domain). Used by
+# registrable_domain() — see above.
+PUBLIC_SUFFIXES = {
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "net.uk", "sch.uk",
+    "co.nz", "org.nz", "net.nz", "ac.nz", "govt.nz",
+    "com.au", "net.au", "org.au", "edu.au", "gov.au",
+    "co.jp", "or.jp", "ne.jp", "ac.jp",
+    "co.kr", "or.kr", "ne.kr",
+    "com.br", "net.br", "org.br",
+    "co.za", "org.za", "net.za",
+    "com.mx", "org.mx", "gob.mx",
+    "co.in", "org.in", "net.in",
+    "com.sg", "org.sg", "net.sg",
+    "com.hk", "org.hk", "net.hk",
+    "com.tw", "org.tw", "net.tw",
+    "com.tr", "org.tr", "net.tr",
+    "com.pl", "org.pl", "net.pl",
+    "co.id", "or.id", "web.id",
+    "com.ph", "org.ph", "net.ph",
+    "com.vn", "org.vn", "net.vn",
+    "com.my", "org.my", "net.my",
+    "co.il", "org.il", "net.il",
+    "com.ar", "org.ar", "net.ar",
+    "com.co", "org.co", "net.co",
+    "com.pe", "org.pe", "net.pe",
+    "github.io", "gitlab.io", "vercel.app", "netlify.app", "pages.dev",
+    "herokuapp.com", "azurewebsites.net", "appspot.com", "cloudfront.net",
+    "web.app", "firebaseapp.com", "s3.amazonaws.com", "glitch.me", "repl.co",
+}
 
 
 def is_ip(host):
@@ -205,26 +385,63 @@ def rpc_call(method, params):
         return None
 
 
+# TLDs served by CentralNic's RDAP (https://rdap.centralnic.com/<tld>/...).
+# Many of these are also in SUSPICIOUS_TLDS — the TLDs scammers use most.
+CENTRALNIC_TLDS = {
+    "xyz", "top", "club", "site", "online", "fun", "icu", "cyou", "buzz",
+    "live", "store", "space", "website", "tech", "press", "host", "bar",
+    "rest", "bid", "win", "loan", "men", "kim", "party", "trade", "review",
+    "date", "faith", "cricket", "accountant", "science", "stream", "racing",
+    "mom", "lat", "work", "sbs", "quest", "cam", "monster", "ink", "wiki",
+    "pro", "art", "fan", "love",
+}
+
+
 def domain_age_days(host):
-    """Registration age via RDAP (best effort — often blocked, returns None)."""
+    """Registration age via RDAP.
+
+    Returns (age_in_days, not_registered). Age is None when it could not be
+    determined; not_registered is True only when a registry RDAP server
+    answered 404 (authoritative "no such domain").
+
+    Chain: IANA bootstrap (rdap.org) first, then the registry directly —
+    Verisign for .com/.net and CentralNic for its TLDs. The old code queried
+    https://rdap.verisign.com/net/v1/ for EVERY TLD; Verisign answers that
+    path with an empty reply for .com domains, so the fallback never worked.
+    Known remaining limitation: .org RDAP (Public Interest Registry) returns
+    403 "request blocked" from some networks/VMs, so .org ages often stay
+    unknown. Raw WHOIS (port 43) is not a fallback here — sandboxed
+    environments typically block non-HTTP TCP.
+    """
     reg = registrable_domain(host)
-    for url in (
-        f"https://rdap.org/domain/{reg}",
-        f"https://rdap.verisign.com/net/v1/domain/{reg}",
-    ):
+    tld = reg.rsplit(".", 1)[-1] if "." in reg else ""
+    urls = [f"https://rdap.org/domain/{reg}"]
+    if tld in ("com", "net"):
+        urls.append(f"https://rdap.verisign.com/{tld}/v1/domain/{reg}")
+    if tld in CENTRALNIC_TLDS:
+        urls.append(f"https://rdap.centralnic.com/{tld}/domain/{reg}")
+    not_registered = False
+    for url in urls:
         try:
             r = requests.get(url, headers={**UA, "Accept": "application/rdap+json"},
                              timeout=8, allow_redirects=True)
+            if r.status_code == 404:
+                # 404 from the registry itself (after any rdap.org redirect)
+                # means the domain is not registered. A 404 straight from
+                # rdap.org means the TLD has no RDAP service — no conclusion.
+                if "rdap.org" not in r.url:
+                    not_registered = True
+                continue
             if r.status_code != 200:
                 continue
             data = r.json()
             for ev in data.get("events", []):
                 if ev.get("eventAction") == "registration":
                     dt = datetime.fromisoformat(ev["eventDate"].replace("Z", "+00:00"))
-                    return (datetime.now(timezone.utc) - dt).days
+                    return (datetime.now(timezone.utc) - dt).days, False
         except Exception:
             continue
-    return None
+    return None, not_registered
 
 
 # ---------------------------------------------------------------------------
@@ -288,11 +505,68 @@ def check_url(raw_url):
 
     # --- brand name inside a different domain ---------------------------------
     # e.g. uniswap-claim-free.xyz: the brand is real, the domain is not.
+    # Also catches the brand as a subdomain label, e.g. uniswap.org.evil.com.
+    # A brand already flagged as a typo-squat (1-2 chars away) is skipped
+    # here — counting the same lookalike twice inflated the score.
+    #
+    # BUG fixed in v1.0.2: the brand used to be only the domain's first
+    # label (known.split(".")[0]), and brands shorter than 4 chars were
+    # skipped outright. That left two projects with NO brand protection at
+    # all: Jupiter (site jup.ag — the brand is "jupiter", not "jup") and ENS
+    # (site ens.domains — "ens" is 3 chars, so it was skipped). Phishing
+    # domains like jupiter-claim.ag and ens-airdrop.com scored LOW (10) and
+    # slipped through. The check now also uses the project name, and short
+    # brands are matched only as a whole token/label — substring-matching
+    # "ens" would false-positive on words like "consensus".
     for known, name in KNOWN_OFFICIAL.items():
-        brand = known.split(".")[0]
-        if len(brand) >= 4 and brand in reg.replace("-", "") and reg != known:
-            flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
-                     f"the real site is {known}.")
+        if reg == known:
+            continue
+        if levenshtein(reg, known) <= 2:
+            continue  # already flagged as a typo-squat of this brand
+        brands = {known.split(".")[0],
+                  name.lower().replace(" ", "").replace(".", "")}
+        reg_tokens = set(re.split(r"[^a-z0-9]+", reg))
+        host_labels = set(host.split("."))
+        flagged = False
+        for brand in brands:
+            if not brand:
+                continue
+            if brand in reg_tokens:
+                flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
+                         f"the real site is {known}.")
+                flagged = True
+                break
+            # Brand glued to a scam word inside one token, e.g.
+            # uniswapclaim / claimuniswap / ensairdrop.
+            #
+            # BUG fixed in v1.0.3: the old check matched the brand as a raw
+            # substring of the domain (brand in reg.replace("-", "")).
+            # Short brand names are ordinary English words, so legit sites
+            # false-positived to MEDIUM (30): python.org (Pyth),
+            # database.com (Base), lenscrafters.com (Lens),
+            # scrolling.com (Scroll), blurt.blog (Blur). And the reverse
+            # miss: ensairdrop.com scored LOW (10) because short brands
+            # were only matched as whole tokens. A glued brand now counts
+            # only when the rest of the token is a scam word — so
+            # "uniswapclaim" flags but "database" (remainder "data") does
+            # not, and short brands get glued-match coverage too.
+            for token in reg_tokens:
+                if brand in token and token != brand:
+                    i = token.find(brand)
+                    if token[:i] in SCAM_WORDS or token[i + len(brand):] in SCAM_WORDS:
+                        flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
+                                 f"the real site is {known}.")
+                        flagged = True
+                        break
+            if flagged:
+                break
+            if brand in host_labels:
+                flag(20, f"Uses the {name} brand name in a subdomain of a different domain "
+                         f"({host}) — the real site is {known}. Check this is an official "
+                         f"mirror/docs host, not a lookalike.")
+                flagged = True
+                break
+        if flagged:
             break
 
     # --- suspicious keyword patterns in host/path ---------------------------
@@ -311,7 +585,13 @@ def check_url(raw_url):
         if len(r.history) > 3:
             flag(5, f"Long redirect chain ({len(r.history)} hops).")
         if final_host and final_host != host:
-            flag(20, f"Redirects to a different domain: {final_host}.")
+            if host in URL_SHORTENERS or reg in URL_SHORTENERS:
+                # Redirecting elsewhere is what a shortener is for — the
+                # shortener itself is already flagged (+15) above. Scoring
+                # the redirect too double-counts the same fact.
+                notes.append(f"Short link resolves to {final_host}.")
+            else:
+                flag(20, f"Redirects to a different domain: {final_host}.")
             notes.append(f"Redirect path: {' -> '.join(hops)}")
     except Exception:
         notes.append("Could not follow the link (unreachable or blocked) — "
@@ -319,9 +599,12 @@ def check_url(raw_url):
         flag(10, "Link did not resolve / could not be reached.")
 
     # --- domain age -----------------------------------------------------------
-    age = domain_age_days(host)
+    age, not_registered = domain_age_days(host)
     if age is None:
-        notes.append("Domain age could not be checked (RDAP unreachable from here).")
+        if not_registered:
+            notes.append("RDAP reports this domain is not registered — no real project site lives here.")
+        else:
+            notes.append("Domain age could not be checked (RDAP unreachable from here).")
     elif age < 30:
         flag(25, f"Domain was registered only {age} days ago — brand-new domains are the #1 airdrop-scam signal.")
     elif age < 90:
@@ -384,7 +667,12 @@ def check_contract(address, chain="ethereum"):
 
     # --- ABI: dangerous functions (follow proxies to the implementation) ------
     # A proxy's own ABI is just admin/upgrade functions; the real token logic
-    # (mint, blacklist, ...) lives in the implementation contract.
+    # (mint, blacklist, ...) lives in the implementation contract. Resolve the
+    # implementation FIRST — Blockscout, then the raw EIP-1967 / legacy zos
+    # storage slots — so the ABI scan below always looks at the real logic.
+    # (The old order scanned the ABI first and only then checked the storage
+    # slots, so a proxy Blockscout didn't list an implementation for had its
+    # dangerous functions silently missed.)
     abi = None
     impl_addr = None
     sc = fetch_json(f"{BLOCKSCOUT_API}/smart-contracts/{address}")
@@ -394,6 +682,12 @@ def check_contract(address, chain="ethereum"):
             impl_addr = impls[0].get("address_hash")
         if sc.get("proxy_type"):
             info["proxy_type"] = sc["proxy_type"]
+    if not impl_addr:
+        for slot in (IMPL_SLOT, ZOS_IMPL_SLOT):
+            impl = rpc_call("eth_getStorageAt", [address, slot, "latest"])
+            if impl and impl != "0x" + "0" * 64:
+                impl_addr = "0x" + impl[-40:]
+                break
     if impl_addr:
         info["proxy_implementation"] = impl_addr
         flag(10, f"Upgradeable proxy — logic lives at {impl_addr} and can be swapped by whoever controls the proxy.")
@@ -429,16 +723,6 @@ def check_contract(address, chain="ethereum"):
             flag(10, f"Contract still has an owner: {owner} — that wallet controls the admin functions above.")
     elif info.get("has_owner_function"):
         notes.append("owner() exists in the ABI but the live call failed — assume an owner exists.")
-
-    # --- upgradeable proxy? (fallback: raw storage slots, EIP-1967 + legacy) --
-    if not impl_addr:
-        for slot in (IMPL_SLOT, ZOS_IMPL_SLOT):
-            impl = rpc_call("eth_getStorageAt", [address, slot, "latest"])
-            if impl and impl != "0x" + "0" * 64:
-                impl_addr = "0x" + impl[-40:]
-                info["proxy_implementation"] = impl_addr
-                flag(10, f"Upgradeable proxy — logic lives at {impl_addr} and can be swapped by whoever controls the proxy.")
-                break
 
     # --- holder concentration ----------------------------------------------------
     token = fetch_json(f"{BLOCKSCOUT_API}/tokens/{address}")
@@ -484,10 +768,19 @@ SAFETY_GUIDANCE = [
 
 def print_report(result, as_json=False):
     if as_json:
-        print(json.dumps(result, indent=2))
+        out = dict(result)
+        if "error" not in out:
+            # Machine-readable output carries the reminders too — every
+            # report, in either format, ends with them.
+            out["safety_reminders"] = SAFETY_GUIDANCE
+        print(json.dumps(out, indent=2))
         return
     if "error" in result:
         print(f"\n[!] {result['error']}\n")
+        print("Safety reminders:")
+        for g in SAFETY_GUIDANCE:
+            print(f"  * {g}")
+        print()
         return
     print(f"\nTarget : {result['target']}")
     print(f"Score  : {result['score']}  ->  {result['level']}")
