@@ -9,7 +9,7 @@ Read-only by design: this tool never asks for your private key, seed phrase, wal
 **Link mode (`--url`)**
 - Suspicious TLDs (`.xyz`, `.top`, `.click`, `.shop`, `.cfd`, `.xin`, …) that phishing uses far more than average
 - Homograph / lookalike domains — punycode (`xn--`) and Cyrillic/Greek letters pretending to be Latin ones
-- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, Chainlink, Base, Sui, TON, pump.fun, … — 136 official domains as of v1.0.3)?
+- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, Chainlink, Base, Sui, TON, pump.fun, … — 176 official domains as of v1.0.4)?
 - Brand name used inside a different domain (`uniswap-claim-free.xyz`, `jupiter-claim.ag`, `uniswapclaim.xyz`, `ensairdrop.com`) or as a subdomain of one (`uniswap.org.evil.com`) — the brand is real, the domain is not. The check uses the project's real name as well as its domain label, so it also catches Jupiter (`jup.ag`) and ENS (`ens.domains`); short brands only match as a whole token, so `consensus.xyz` is not flagged for "ens". A brand glued to a scam word with no separator (`uniswapclaim`, `ensairdrop`) is flagged too — but a brand inside an ordinary word is not, so `python.org`, `database.com` and `lenscrafters.com` no longer false-positive.
 - Domain parsing that understands two-label public suffixes (`uniswap.co.uk` is Uniswap's brand on a different domain, not `co.uk`)
 - URL shorteners hiding the real destination
@@ -70,6 +70,13 @@ Rules that never change, whatever the score says:
 4. When in doubt, use a fresh burner wallet with almost no funds for airdrop claims.
 
 ## Changelog
+
+**v1.0.4** (2026-12-05) — domains + patterns + verdict fix:
+- Known official domains extended from 136 to 176: Portal, Mayan, Allbridge, Synapse, Hop, LI.FI, Jumper, Bungee, Squid, Orbiter, Velodrome, Aerodrome, CoW Swap, ParaSwap, KyberSwap, Odos, Matcha, 0x, DeFiLlama, L2BEAT, RedStone, API3, Messari, Token Terminal, Bubblemaps, DEXTools, Exodus, Keplr, Leap Wallet, UniSat, Xverse, Argent, Rainbow, Tangem, Deribit, BitMEX, Phemex, LBank, WhiteBIT, Bitpanda. Every addition also extends typo-squat and brand-abuse coverage.
+- Suspicious TLDs extended from 76 to 81: `.pics` (24 phishing domains, OCODATA 26 Nov 2026), `.help` and `.world` (17 toll-scam-text domains each in the same 30-day set), `.luxe` (highest abuse share, Q-Feeds Dec 2026 snapshot), `.cloud` (217 new malicious domains in 30 days, Q-Feeds Dec 2026). `.dev` deliberately not added — fake-AI sites sit on it at 4.6x the normal rate, but it is also a major legitimate developer namespace.
+- New scam words for the glued-brand check: `snapshot`, `allocation`, `eligible`, `eligibility`, `distribution` — the wording airdrop scams use for a fake allocation page (`uniswapallocation.xyz`, `jupitersnapshot.com`, `enseligible.com` are now caught).
+- Bug fix: an unknown domain with no red flags scored 0 and was labelled "trusted" — `https://example.com` came back trusted. Only an exact known-official match is trusted now; a clean unknown domain is "caution" with a note that it still needs verifying from the project's official channels.
+- Test suite extended 30 → 35 tests: new official domains, new TLDs, new typo-squat variants against the v1.0.4 domains, glued-brand tests for the new scam words, and a regression test for the verdict bug.
 
 **v1.0.3** (2026-12-04) — domains + patterns + brand-check fix:
 - Known official domains extended from 96 to 136: Binance US, MEXC, BitMart, BingX, HTX, CoinEx, Bitstamp, Bitfinex, Upbit, Bithumb, Rocket Pool, Kelp DAO, Karak, Swell, Solayer, Sanctum, pump.fun, TON, World, Soneium, Abstract, MegaETH, Eclipse, Movement, Safe, Zerion, DeBank, Dune, Nansen, Arkham, BscScan, PolygonScan, Arbiscan, BaseScan, Solflare, Backpack, The Graph, Alchemy, Infura, WalletConnect. Every addition also extends typo-squat and brand-abuse coverage.

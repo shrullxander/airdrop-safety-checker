@@ -75,6 +75,41 @@ class UrlTestCase(unittest.TestCase):
                 self.assertEqual(r["level"], "LOW")
                 self.assertEqual(r["verdict"], "trusted")
 
+    def test_v104_official_domains_trusted(self):
+        for url in ("https://li.fi", "https://0x.org", "https://hop.exchange",
+                    "https://velodrome.finance", "https://aerodrome.finance",
+                    "https://cowswap.exchange", "https://paraswap.io",
+                    "https://kyberswap.com", "https://defillama.com",
+                    "https://l2beat.com", "https://exodus.com",
+                    "https://keplr.app", "https://argent.xyz",
+                    "https://rainbow.me", "https://deribit.com",
+                    "https://bitmex.com", "https://squidrouter.com",
+                    "https://orbiter.finance", "https://matcha.xyz",
+                    "https://redstone.finance", "https://messari.io"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
+    def test_unknown_clean_domain_not_trusted(self):
+        # v1.0.4 bug fix: an unknown domain with no red flags scored 0
+        # and was labelled "trusted" (https://example.com came back
+        # trusted). Only an exact known-official match is trusted.
+        class _Resp:
+            def __init__(self):
+                self.url = "https://example.com/"
+                self.history = []
+            def close(self):
+                pass
+        with patch.object(ac.requests, "get", return_value=_Resp()), \
+                patch.object(ac, "domain_age_days", return_value=(1500, False)):
+            r = ac.check_url("https://example.com")
+        self.assertEqual(r["score"], 0, r)
+        self.assertEqual(r["level"], "LOW")
+        self.assertEqual(r["verdict"], "caution")
+        self.assertIn("not a known official site", " ".join(r["notes"]))
+
     # --- typo-squatting ------------------------------------------------------
     def test_typosquat_distance1(self):
         for url in ("https://uniswapp.org", "https://lid0.fi"):
@@ -85,6 +120,18 @@ class UrlTestCase(unittest.TestCase):
 
     def test_typosquat_distance2(self):
         for url in ("https://uinswap.org", "https://metamask.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
+
+    def test_typosquat_of_v104_domain(self):
+        # One-char-off against the v1.0.4 domains.
+        for url in ("https://velodromee.finance", "https://defillamaa.com",
+                    "https://keplrr.app", "https://li.fii"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+        for url in ("https://aerodorme.finance", "https://mesasri.io"):
             with self.subTest(url=url):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
@@ -169,6 +216,19 @@ class UrlTestCase(unittest.TestCase):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
 
+    def test_new_scam_words_glued_v104(self):
+        # v1.0.4: "snapshot" / "allocation" / "eligible" / "eligibility" /
+        # "distribution" are the wording airdrop scams use for a fake
+        # allocation page — a brand glued to one of them is a scam pattern.
+        for url in ("https://uniswapallocation.xyz",
+                    "https://jupitersnapshot.com",
+                    "https://enseligible.com",
+                    "https://snapshotuniswap.org",
+                    "https://basedistribution.app"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
     # --- suspicious TLDs -----------------------------------------------------
     def test_new_suspicious_tlds(self):
         for tld in ("shop", "link", "club", "store", "space", "website",
@@ -176,6 +236,12 @@ class UrlTestCase(unittest.TestCase):
                     "love", "wiki", "ink", "lol", "uno", "vip", "one",
                     "bond", "casa", "pw", "cc", "cfd", "xin", "qpon",
                     "garden", "digital", "beer", "biz", "asia", "su"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
+    def test_v104_new_suspicious_tlds(self):
+        for tld in ("pics", "help", "world", "luxe", "cloud"):
             with self.subTest(tld=tld):
                 r = ac.check_url(f"https://example-airdrop.{tld}")
                 self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
@@ -216,16 +282,29 @@ class UrlTestCase(unittest.TestCase):
     def test_lists_contain_new_entries(self):
         for tld in ("shop", "link", "club", "cfd", "xin", "bond", "cc",
                     "pro", "qpon", "garden", "digital", "beer", "biz",
-                    "asia", "su"):
+                    "asia", "su", "pics", "help", "world", "luxe", "cloud"):
             self.assertIn(tld, ac.SUSPICIOUS_TLDS)
         for domain in ("chain.link", "avax.network", "base.org", "sui.io",
                        "hyperliquid.xyz", "ledger.com", "dydx.trade",
                        "ton.org", "pump.fun", "world.org", "safe.global",
                        "mexc.com", "bscscan.com", "solflare.com",
-                       "rocketpool.net", "walletconnect.com"):
+                       "rocketpool.net", "walletconnect.com",
+                       "li.fi", "0x.org", "hop.exchange", "velodrome.finance",
+                       "aerodrome.finance", "cowswap.exchange", "paraswap.io",
+                       "kyberswap.com", "defillama.com", "l2beat.com",
+                       "exodus.com", "keplr.app", "argent.xyz", "rainbow.me",
+                       "deribit.com", "bitmex.com", "squidrouter.com",
+                       "orbiter.finance", "matcha.xyz", "redstone.finance",
+                       "messari.io", "portalbridge.com", "mayan.finance",
+                       "allbridge.io", "synapseprotocol.com",
+                       "jumper.exchange", "bungee.exchange", "odos.xyz",
+                       "tokenterminal.com", "bubblemaps.io", "dextools.io",
+                       "leapwallet.io", "unisat.io", "xverse.app",
+                       "tangem.com", "phemex.com", "lbank.com",
+                       "whitebit.com", "bitpanda.com"):
             self.assertIn(domain, ac.KNOWN_OFFICIAL)
-        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 136)
-        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 76)
+        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 176)
+        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 81)
 
 
 class HelperTestCase(unittest.TestCase):

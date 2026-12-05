@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -179,6 +179,50 @@ KNOWN_OFFICIAL = {
     "alchemy.com": "Alchemy",
     "infura.io": "Infura",
     "walletconnect.com": "WalletConnect",
+    # Added 2026-12-05 (v1.0.4) — bridges/interop, DEX aggregators,
+    # oracles/data, wallets and CEXs. Every entry below is the project's
+    # real official domain (verified from the project's own site/docs);
+    # adding one also extends typo-squat and brand-abuse coverage.
+    "portalbridge.com": "Portal",
+    "mayan.finance": "Mayan",
+    "allbridge.io": "Allbridge",
+    "synapseprotocol.com": "Synapse",
+    "hop.exchange": "Hop",
+    "li.fi": "LI.FI",
+    "jumper.exchange": "Jumper",
+    "bungee.exchange": "Bungee",
+    "squidrouter.com": "Squid",
+    "orbiter.finance": "Orbiter",
+    "velodrome.finance": "Velodrome",
+    "aerodrome.finance": "Aerodrome",
+    "cowswap.exchange": "CoW Swap",
+    "paraswap.io": "ParaSwap",
+    "kyberswap.com": "KyberSwap",
+    "odos.xyz": "Odos",
+    "matcha.xyz": "Matcha",
+    "0x.org": "0x",
+    "defillama.com": "DeFiLlama",
+    "l2beat.com": "L2BEAT",
+    "redstone.finance": "RedStone",
+    "api3.org": "API3",
+    "messari.io": "Messari",
+    "tokenterminal.com": "Token Terminal",
+    "bubblemaps.io": "Bubblemaps",
+    "dextools.io": "DEXTools",
+    "exodus.com": "Exodus",
+    "keplr.app": "Keplr",
+    "leapwallet.io": "Leap Wallet",
+    "unisat.io": "UniSat",
+    "xverse.app": "Xverse",
+    "argent.xyz": "Argent",
+    "rainbow.me": "Rainbow",
+    "tangem.com": "Tangem",
+    "deribit.com": "Deribit",
+    "bitmex.com": "BitMEX",
+    "phemex.com": "Phemex",
+    "lbank.com": "LBank",
+    "whitebit.com": "WhiteBIT",
+    "bitpanda.com": "Bitpanda",
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -197,6 +241,14 @@ KNOWN_OFFICIAL = {
 # phishing/malware host). Deliberately NOT added: .cn/.ru/.co/.me — high
 # abuse counts but overwhelmingly legitimate registrations, so flagging
 # them would drown the signal in noise.
+# Additions 2026-12-05 (v1.0.4): .pics (24 phishing domains in the
+# OCODATA 26 Nov 2026 set), .help and .world (17 toll-scam-text domains
+# each in the same 30-day set), .luxe (highest abuse share in the
+# Q-Feeds Dec 2026 snapshot), .cloud (217 new malicious domains in
+# 30 days, Q-Feeds Dec 2026). Deliberately NOT added: .dev — fake-AI
+# sites sit on it at 4.6x the normal rate (OCODATA), but it is also a
+# major legitimate developer namespace, so flagging it would drown the
+# signal the same way .cn/.ru/.co/.me would.
 SUSPICIOUS_TLDS = {
     "xyz", "top", "click", "buzz", "fit", "tk", "ml", "ga", "cf", "gq",
     "zip", "mov", "live", "info", "online", "site", "fun", "icu", "cyou",
@@ -207,6 +259,7 @@ SUSPICIOUS_TLDS = {
     "host", "monster", "pro", "art", "fan", "love", "wiki", "ink", "lol",
     "uno", "vip", "one", "bond", "casa", "pw", "cc", "cfd", "xin", "qpon",
     "garden", "digital", "beer", "biz", "asia", "su",
+    "pics", "help", "world", "luxe", "cloud",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -219,6 +272,10 @@ SCAM_WORDS = {
     "earn", "get", "sale", "cash", "money", "profit", "double", "2x",
     "x2", "token", "tokens", "crypto", "official", "verify", "wallet",
     "connect", "login", "fund", "funds", "prize", "prizes",
+    # Added 2026-12-05 (v1.0.4): the wording airdrop scams use to fake an
+    # allocation page — "check your allocation", "snapshot is live",
+    # "verify your eligibility". Same glued-brand rule as above.
+    "snapshot", "allocation", "eligible", "eligibility", "distribution",
 }
 
 URL_SHORTENERS = {
@@ -614,10 +671,20 @@ def check_url(raw_url):
     else:
         notes.append(f"Domain is {age} days old.")
 
+    # BUG fixed in v1.0.4: an unknown domain with no red flags scored 0
+    # and was labelled "trusted" — e.g. https://example.com came back
+    # trusted. Only an exact KNOWN_OFFICIAL match (the early return
+    # above) is trusted. A clean unknown domain is "caution": no red
+    # flags were found, but it is not a known official site, so it still
+    # needs verifying from the project's official channels.
+    if score == 0 and not flags:
+        notes.append("No red flags found — but this is not a known official "
+                     "site, so verify it from the project's official "
+                     "channels before interacting.")
     level = "HIGH" if score >= 50 else ("MEDIUM" if score >= 25 else "LOW")
     return {"target": url, "host": host, "score": score, "level": level,
             "flags": flags, "notes": notes,
-            "verdict": "trusted" if score == 0 and not flags else ("risky" if level == "HIGH" else "caution")}
+            "verdict": "risky" if level == "HIGH" else "caution"}
 
 
 # ---------------------------------------------------------------------------
