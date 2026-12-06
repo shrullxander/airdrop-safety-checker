@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -223,6 +223,82 @@ KNOWN_OFFICIAL = {
     "lbank.com": "LBank",
     "whitebit.com": "WhiteBIT",
     "bitpanda.com": "Bitpanda",
+    # Added 2026-12-06 (v1.0.5) — L1s, stablecoins, DeFi, DEX/bridges,
+    # security/infra, Solana/new chains, wallets, CEXs, NFT/social,
+    # DAOs and storage. Every entry below is the project's real official
+    # domain (verified from the project's own site/docs); adding one
+    # also extends typo-squat and brand-abuse coverage. (z.cash: its
+    # domain label "z" is one character, so the brand check skips it —
+    # see the len >= 2 guard there — and only the "zcash" name brand
+    # applies.)
+    "ethereum.org": "Ethereum",
+    "bitcoin.org": "Bitcoin",
+    "dogecoin.com": "Dogecoin",
+    "litecoin.org": "Litecoin",
+    "getmonero.org": "Monero",
+    "z.cash": "Zcash",
+    "cardano.org": "Cardano",
+    "polkadot.com": "Polkadot",
+    "kusama.network": "Kusama",
+    "hedera.com": "Hedera",
+    "algorand.com": "Algorand",
+    "flow.com": "Flow",
+    "tezos.com": "Tezos",
+    "sei.io": "Sei",
+    "injective.com": "Injective",
+    "zetachain.com": "ZetaChain",
+    "flare.network": "Flare",
+    "metis.io": "Metis",
+    "tether.to": "Tether",
+    "circle.com": "Circle",
+    "paxos.com": "Paxos",
+    "yearn.fi": "Yearn",
+    "convexfinance.com": "Convex",
+    "aura.finance": "Aura",
+    "beefy.finance": "Beefy",
+    "liquity.org": "Liquity",
+    "alchemix.fi": "Alchemix",
+    "maple.finance": "Maple",
+    "gearbox.fi": "Gearbox",
+    "aevo.xyz": "Aevo",
+    "camelot.exchange": "Camelot",
+    "quickswap.exchange": "QuickSwap",
+    "spooky.fi": "SpookySwap",
+    "celer.network": "Celer",
+    "axelar.network": "Axelar",
+    "rango.exchange": "Rango",
+    "hashflow.com": "Hashflow",
+    "certik.com": "CertiK",
+    "openzeppelin.com": "OpenZeppelin",
+    "consensys.io": "ConsenSys",
+    "hardhat.org": "Hardhat",
+    "blockscout.com": "Blockscout",
+    "tenderly.co": "Tenderly",
+    "quicknode.com": "QuickNode",
+    "thirdweb.com": "thirdweb",
+    "metaplex.com": "Metaplex",
+    "meteora.ag": "Meteora",
+    "step.finance": "Step Finance",
+    "switchboard.xyz": "Switchboard",
+    "dymension.xyz": "Dymension",
+    "unstoppabledomains.com": "Unstoppable Domains",
+    "space.id": "SPACE ID",
+    "warpcast.com": "Warpcast",
+    "braavos.app": "Braavos",
+    "blockchain.com": "Blockchain.com",
+    "coincheck.com": "Coincheck",
+    "bitflyer.com": "bitFlyer",
+    "poloniex.com": "Poloniex",
+    "rarible.com": "Rarible",
+    "superrare.com": "SuperRare",
+    "artblocks.io": "Art Blocks",
+    "mirror.xyz": "Mirror",
+    "gnosis.io": "Gnosis",
+    "gitcoin.co": "Gitcoin",
+    "flashbots.net": "Flashbots",
+    "arweave.org": "Arweave",
+    "filecoin.io": "Filecoin",
+    "flipsidecrypto.xyz": "Flipside",
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -260,6 +336,15 @@ SUSPICIOUS_TLDS = {
     "uno", "vip", "one", "bond", "casa", "pw", "cc", "cfd", "xin", "qpon",
     "garden", "digital", "beer", "biz", "asia", "su",
     "pics", "help", "world", "luxe", "cloud",
+    # Additions 2026-12-06 (v1.0.5): cheap bulk-registration TLDs that
+    # recur in 2026 phishing reports — .tattoo/.guide/.services/
+    # .solutions/.support (fake-support and giveaway pages), .gdn/.run/
+    # .wang (high-volume cheap registrations in spam feeds).
+    # Deliberately NOT added: .to — high abuse counts but also the home
+    # of legit short domains (across.to is itself a known official
+    # domain here), so flagging it would drown the signal.
+    "tattoo", "guide", "services", "solutions", "support", "gdn", "run",
+    "wang",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -276,6 +361,11 @@ SCAM_WORDS = {
     # allocation page — "check your allocation", "snapshot is live",
     # "verify your eligibility". Same glued-brand rule as above.
     "snapshot", "allocation", "eligible", "eligibility", "distribution",
+    # Added 2026-12-06 (v1.0.5): the wording airdrop scams now use for
+    # a fake "season 2 / phase 2" claim page — "season", "phase",
+    # "round" (claim round), "points" (points-to-token conversion),
+    # "checker" (eligibility checker). Same glued-brand rule as above.
+    "season", "phase", "round", "points", "checker",
 }
 
 URL_SHORTENERS = {
@@ -539,9 +629,17 @@ def check_url(raw_url):
     if is_ip(host):
         flag(30, "The link points to a raw IP address instead of a domain name.")
     if "xn--" in host or any(ord(c) > 127 for c in host):
-        flag(40, "Internationalized domain (punycode / non-ASCII) — classic homograph trick.")
-    elif has_confusables(host):
-        flag(40, "Contains Cyrillic/Greek lookalike letters (homograph attack).")
+        # BUG fixed in v1.0.5: the confusables check used to be an
+        # `elif` after this branch, so it could never fire — every
+        # Cyrillic/Greek lookalike is non-ASCII and took this branch
+        # first, and the specific homograph message was dead code. The
+        # check runs inside the branch now: a Cyrillic/Greek lookalike
+        # gets the specific message, other non-ASCII or punycode hosts
+        # get the generic one. Same +40 either way.
+        if has_confusables(host):
+            flag(40, "Contains Cyrillic/Greek lookalike letters (homograph attack).")
+        else:
+            flag(40, "Internationalized domain (punycode / non-ASCII) — classic homograph trick.")
     if host in URL_SHORTENERS or reg in URL_SHORTENERS:
         flag(15, "URL shortener — the real destination is hidden.")
     if tld in SUSPICIOUS_TLDS:
@@ -580,8 +678,14 @@ def check_url(raw_url):
             continue
         if levenshtein(reg, known) <= 2:
             continue  # already flagged as a typo-squat of this brand
-        brands = {known.split(".")[0],
-                  name.lower().replace(" ", "").replace(".", "")}
+        # One-character labels are not brands: z.cash would otherwise
+        # add "z", and any domain with a lone "z" token (e.g. z.com)
+        # would be flagged as Zcash abuse. Two characters ("0x") is
+        # the shortest real brand label in the list.
+        brands = {b for b in
+                  (known.split(".")[0],
+                   name.lower().replace(" ", "").replace(".", ""))
+                  if len(b) >= 2}
         reg_tokens = set(re.split(r"[^a-z0-9]+", reg))
         host_labels = set(host.split("."))
         flagged = False
