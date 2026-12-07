@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -299,6 +299,98 @@ KNOWN_OFFICIAL = {
     "arweave.org": "Arweave",
     "filecoin.io": "Filecoin",
     "flipsidecrypto.xyz": "Flipside",
+    # Added 2026-12-07 (v1.0.6) — L1s/L2s, DeFi, CEXs, infra/data,
+    # bridges, NFT/social/gaming, stablecoins, security and wallets.
+    # Every entry below is the project's real official domain (verified
+    # from the project's own site/docs); adding one also extends
+    # typo-squat and brand-abuse coverage.
+    # L1s / L2s
+    "fantom.foundation": "Fantom",
+    "moonbeam.network": "Moonbeam",
+    "astar.network": "Astar",
+    "kava.io": "Kava",
+    "cronos.org": "Cronos",
+    "iotex.io": "IoTeX",
+    "harmony.one": "Harmony",
+    "multiversx.com": "MultiversX",
+    "neo.org": "Neo",
+    "waves.tech": "Waves",
+    "zilliqa.com": "Zilliqa",
+    "vechain.org": "VeChain",
+    "theta.tv": "Theta",
+    "chiliz.com": "Chiliz",
+    "iota.org": "IOTA",
+    "oasisprotocol.org": "Oasis",
+    "secret.network": "Secret Network",
+    "immutable.com": "Immutable",
+    "roninchain.com": "Ronin",
+    "skale.space": "SKALE",
+    # DeFi
+    "euler.finance": "Euler",
+    "spark.fi": "Spark",
+    "silo.finance": "Silo",
+    "radiant.capital": "Radiant Capital",
+    "venus.io": "Venus",
+    "benqi.fi": "BENQI",
+    "traderjoexyz.com": "Trader Joe",
+    "pangolin.exchange": "Pangolin",
+    "apeswap.finance": "ApeSwap",
+    "biswap.org": "BiSwap",
+    "woofi.com": "WOOFi",
+    "vertexprotocol.com": "Vertex",
+    "notional.finance": "Notional",
+    "olympusdao.finance": "OlympusDAO",
+    # CEXs
+    "coinone.co.kr": "Coinone",
+    "korbit.co.kr": "Korbit",
+    "bitbank.cc": "bitbank",
+    "bitso.com": "Bitso",
+    "luno.com": "Luno",
+    "zebpay.com": "ZebPay",
+    "wazirx.com": "WazirX",
+    "coindcx.com": "CoinDCX",
+    "bitkub.com": "Bitkub",
+    "indodax.com": "Indodax",
+    # Infra / data
+    "glassnode.com": "Glassnode",
+    "cryptocompare.com": "CryptoCompare",
+    "santiment.net": "Santiment",
+    "intotheblock.com": "IntoTheBlock",
+    "chainalysis.com": "Chainalysis",
+    "elliptic.co": "Elliptic",
+    "trmlabs.com": "TRM Labs",
+    "goldsky.com": "Goldsky",
+    "covalenthq.com": "Covalent",
+    "ankr.com": "Ankr",
+    # Bridges
+    "relay.link": "Relay",
+    "socket.tech": "Socket",
+    "connext.network": "Connext",
+    # NFT / social / gaming
+    "looksrare.org": "LooksRare",
+    "x2y2.io": "X2Y2",
+    "layer3.xyz": "Layer3",
+    "rabbithole.gg": "RabbitHole",
+    "guild.xyz": "Guild",
+    "axieinfinity.com": "Axie Infinity",
+    # Stablecoins
+    "usdd.io": "USDD",
+    "angle.money": "Angle",
+    "firstdigital.com": "First Digital",
+    # Security
+    "trailofbits.com": "Trail of Bits",
+    "quantstamp.com": "Quantstamp",
+    "hacken.io": "Hacken",
+    "slowmist.io": "SlowMist",
+    "peckshield.com": "PeckShield",
+    "immunefi.com": "Immunefi",
+    # Wallets
+    "onekey.so": "OneKey",
+    "safepal.com": "SafePal",
+    "subwallet.app": "SubWallet",
+    "talisman.xyz": "Talisman",
+    "novawallet.io": "Nova Wallet",
+    "token.im": "imToken",
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -345,6 +437,12 @@ SUSPICIOUS_TLDS = {
     # domain here), so flagging it would drown the signal.
     "tattoo", "guide", "services", "solutions", "support", "gdn", "run",
     "wang",
+    # Additions 2026-12-07 (v1.0.6): cheap bulk-registration TLDs that
+    # recur in abuse feeds — .ooo is in Apache SpamAssassin's
+    # suspicious-TLD rules; .best/.plus/.red/.blue/.pink/.black/.gold
+    # are the same sub-$2 first-year class that dominates Spamhaus /
+    # Interisle abuse rankings alongside the TLDs already listed.
+    "best", "plus", "ooo", "red", "blue", "pink", "black", "gold",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -366,6 +464,14 @@ SCAM_WORDS = {
     # "round" (claim round), "points" (points-to-token conversion),
     # "checker" (eligibility checker). Same glued-brand rule as above.
     "season", "phase", "round", "points", "checker",
+    # Added 2026-12-07 (v1.0.6): the wording airdrop scams now use for
+    # fake allowlist / task / staking claim pages — "waitlist" and
+    # "whitelist" (fake allowlist registration), "quest"/"quests" and
+    # "tasks" (complete-tasks-to-claim pages), "lucky" (lucky-draw
+    # claims), "staking" (fake staking portals). Same glued-brand
+    # rule as above.
+    "waitlist", "whitelist", "quest", "quests", "lucky", "staking",
+    "tasks",
 }
 
 URL_SHORTENERS = {
@@ -746,11 +852,19 @@ def check_url(raw_url):
         if len(r.history) > 3:
             flag(5, f"Long redirect chain ({len(r.history)} hops).")
         if final_host and final_host != host:
+            final_reg = registrable_domain(final_host)
             if host in URL_SHORTENERS or reg in URL_SHORTENERS:
                 # Redirecting elsewhere is what a shortener is for — the
                 # shortener itself is already flagged (+15) above. Scoring
                 # the redirect too double-counts the same fact.
                 notes.append(f"Short link resolves to {final_host}.")
+            elif final_reg == reg:
+                # BUG fixed in v1.0.6: the old code compared the full
+                # hosts, so a normal www/app redirect (example.com ->
+                # www.example.com) scored +20 "Redirects to a different
+                # domain" even though it never leaves the domain. Only a
+                # hop to a different registrable domain is a red flag.
+                notes.append(f"Redirects within the same domain: {final_host}.")
             else:
                 flag(20, f"Redirects to a different domain: {final_host}.")
             notes.append(f"Redirect path: {' -> '.join(hops)}")

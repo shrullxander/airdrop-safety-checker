@@ -9,11 +9,11 @@ Read-only by design: this tool never asks for your private key, seed phrase, wal
 **Link mode (`--url`)**
 - Suspicious TLDs (`.xyz`, `.top`, `.click`, `.shop`, `.cfd`, `.xin`, …) that phishing uses far more than average
 - Homograph / lookalike domains — punycode (`xn--`) and Cyrillic/Greek letters pretending to be Latin ones
-- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, Chainlink, Base, Sui, TON, pump.fun, Ethereum, Bitcoin, … — 244 official domains as of v1.0.5)?
+- Typo-squatting: is the domain one or two characters away from a known official site (Uniswap, Aave, MetaMask, Binance, Chainlink, Base, Sui, TON, pump.fun, Ethereum, Bitcoin, … — 322 official domains as of v1.0.6)?
 - Brand name used inside a different domain (`uniswap-claim-free.xyz`, `jupiter-claim.ag`, `uniswapclaim.xyz`, `ensairdrop.com`) or as a subdomain of one (`uniswap.org.evil.com`) — the brand is real, the domain is not. The check uses the project's real name as well as its domain label, so it also catches Jupiter (`jup.ag`) and ENS (`ens.domains`); short brands only match as a whole token, so `consensus.xyz` is not flagged for "ens". A brand glued to a scam word with no separator (`uniswapclaim`, `ensairdrop`) is flagged too — but a brand inside an ordinary word is not, so `python.org`, `database.com` and `lenscrafters.com` no longer false-positive.
 - Domain parsing that understands two-label public suffixes (`uniswap.co.uk` is Uniswap's brand on a different domain, not `co.uk`)
 - URL shorteners hiding the real destination
-- Redirect chains that land on a different domain (a shortener redirecting is expected, so it is noted, not double-scored)
+- Redirect chains that land on a different domain (a shortener redirecting is expected, so it is noted, not double-scored; a redirect that stays inside the same domain, e.g. `example.com` → `www.example.com`, is noted, not flagged)
 - Domain age via RDAP (brand-new domains are the #1 airdrop-scam signal); a registry answering "not found" is reported as unregistered, not as "unknown"
 - Plain HTTP, raw IP addresses, deep subdomain chains
 
@@ -70,6 +70,13 @@ Rules that never change, whatever the score says:
 4. When in doubt, use a fresh burner wallet with almost no funds for airdrop claims.
 
 ## Changelog
+
+**v1.0.6** (2026-12-07) — domains + patterns + redirect fix:
+- Known official domains extended from 244 to 322: Fantom, Moonbeam, Astar, Kava, Cronos, IoTeX, Harmony, MultiversX, Neo, Waves, Zilliqa, VeChain, Theta, Chiliz, IOTA, Oasis, Secret Network, Immutable, Ronin, SKALE, Euler, Spark, Silo, Radiant Capital, Venus, BENQI, Trader Joe, Pangolin, ApeSwap, BiSwap, WOOFi, Vertex, Notional, OlympusDAO, Coinone, Korbit, bitbank, Bitso, Luno, ZebPay, WazirX, CoinDCX, Bitkub, Indodax, Glassnode, CryptoCompare, Santiment, IntoTheBlock, Chainalysis, Elliptic, TRM Labs, Goldsky, Covalent, Ankr, Relay, Socket, Connext, LooksRare, X2Y2, Layer3, RabbitHole, Guild, Axie Infinity, USDD, Angle, First Digital, Trail of Bits, Quantstamp, Hacken, SlowMist, PeckShield, Immunefi, OneKey, SafePal, SubWallet, Talisman, Nova Wallet, imToken. Every addition also extends typo-squat and brand-abuse coverage.
+- Suspicious TLDs extended from 89 to 97: `.best`, `.plus`, `.ooo`, `.red`, `.blue`, `.pink`, `.black`, `.gold` — cheap bulk-registration TLDs that recur in abuse feeds (`.ooo` is in Apache SpamAssassin's suspicious-TLD rules).
+- New scam words for the glued-brand check: `waitlist`, `whitelist`, `quest`, `quests`, `lucky`, `staking`, `tasks` — the wording airdrop scams now use for fake allowlist / task / staking claim pages (`uniswapwaitlist.com`, `jupiterwhitelist.xyz`, `ensquest.com`, `basequests.app`, `uniswaplucky.xyz`, `jupiterstaking.com`, `enstasks.xyz` are now caught).
+- Bug fix: the redirect check compared full hosts, so a normal www/app redirect (`example.com` → `www.example.com`) scored +20 "Redirects to a different domain" even though it never leaves the domain. It now compares registrable domains: a redirect inside the same domain is noted, not flagged, while a hop to a genuinely different registrable domain still scores +20.
+- Test suite extended 41 → 47 tests: new official domains, new TLDs, new typo-squat variants against the v1.0.6 domains, glued-brand tests for the new scam words, and regression tests for both sides of the redirect fix.
 
 **v1.0.5** (2026-12-06) — domains + patterns + homograph fix:
 - Known official domains extended from 176 to 244: Ethereum, Bitcoin, Dogecoin, Litecoin, Monero, Zcash, Cardano, Polkadot, Kusama, Hedera, Algorand, Flow, Tezos, Sei, Injective, ZetaChain, Flare, Metis, Tether, Circle, Paxos, Yearn, Convex, Aura, Beefy, Liquity, Alchemix, Maple, Gearbox, Aevo, Camelot, QuickSwap, SpookySwap, Celer, Axelar, Rango, Hashflow, CertiK, OpenZeppelin, ConsenSys, Hardhat, Blockscout, Tenderly, QuickNode, thirdweb, Metaplex, Meteora, Step Finance, Switchboard, Dymension, Unstoppable Domains, SPACE ID, Warpcast, Braavos, Blockchain.com, Coincheck, bitFlyer, Poloniex, Rarible, SuperRare, Art Blocks, Mirror, Gnosis, Gitcoin, Flashbots, Arweave, Filecoin, Flipside. Every addition also extends typo-squat and brand-abuse coverage.
