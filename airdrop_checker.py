@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -391,6 +391,99 @@ KNOWN_OFFICIAL = {
     "talisman.xyz": "Talisman",
     "novawallet.io": "Nova Wallet",
     "token.im": "imToken",
+    # Added 2026-12-08 (v1.0.7) — L1s/L2s, DeFi, wallets, CEXs,
+    # infra/data and AI/decentralized compute. Every entry below is
+    # the project's real official domain (verified from the project's
+    # own site/docs); adding one also extends typo-squat and
+    # brand-abuse coverage. Deliberately NOT added: io.net — its
+    # domain label "io" is a TLD, so every .io domain's registrable
+    # domain contains the "io" token and would false-positive as
+    # io.net brand abuse (the same reason no other TLD-named label
+    # is ever added as a brand).
+    # L1s / L2s
+    "bnbchain.org": "BNB Chain",
+    "initia.xyz": "Initia",
+    "somnia.network": "Somnia",
+    "plume.org": "Plume",
+    "inkonchain.com": "Ink",
+    "unichain.org": "Unichain",
+    "katana.network": "Katana",
+    "tempo.xyz": "Tempo",
+    "arc.network": "Arc",
+    "risechain.com": "Rise Chain",
+    "hemi.xyz": "Hemi",
+    "nillion.com": "Nillion",
+    "bob.build": "BOB",
+    "lisk.com": "Lisk",
+    "celo.org": "Celo",
+    "mode.network": "Mode",
+    "sophon.xyz": "Sophon",
+    "xdc.network": "XDC",
+    "kujira.network": "Kujira",
+    "stargaze.zone": "Stargaze",
+    "agoric.com": "Agoric",
+    "penumbra.zone": "Penumbra",
+    "evmos.org": "Evmos",
+    "canto.io": "Canto",
+    # DeFi
+    "centrifuge.io": "Centrifuge",
+    "goldfinch.finance": "Goldfinch",
+    "truefi.io": "TrueFi",
+    "clearpool.finance": "Clearpool",
+    "lifinity.io": "Lifinity",
+    "saros.finance": "Saros",
+    "marginfi.com": "marginfi",
+    "solend.fi": "Solend",
+    "zeta.markets": "Zeta Markets",
+    "flash.trade": "Flash Trade",
+    "adrena.trade": "Adrena",
+    "perpetual.finance": "Perpetual Protocol",
+    "gains.trade": "Gains Network",
+    "mux.network": "MUX Protocol",
+    "lyra.finance": "Lyra",
+    "dopex.io": "Dopex",
+    # Wallets
+    "electrum.org": "Electrum",
+    "sparrowwallet.com": "Sparrow Wallet",
+    "bluewallet.io": "BlueWallet",
+    "wasabiwallet.io": "Wasabi Wallet",
+    "mycelium.com": "Mycelium",
+    "atomicwallet.io": "Atomic Wallet",
+    "coinomi.com": "Coinomi",
+    "guarda.com": "Guarda",
+    "enjin.io": "Enjin",
+    "coin98.com": "Coin98",
+    "bitkeep.com": "Bitget Wallet",
+    "senderwallet.io": "Sender Wallet",
+    # CEXs
+    "digifinex.com": "DigiFinex",
+    "bitrue.com": "Bitrue",
+    "ascendex.com": "AscendEX",
+    "bitvavo.com": "Bitvavo",
+    "cex.io": "CEX.IO",
+    "paxful.com": "Paxful",
+    "coinspot.com.au": "CoinSpot",
+    "swyftx.com": "Swyftx",
+    "coins.ph": "Coins.ph",
+    "bit2me.com": "Bit2Me",
+    # Infra / data
+    "kaiko.com": "Kaiko",
+    "amberdata.io": "Amberdata",
+    "coinmetrics.io": "Coin Metrics",
+    "moralis.io": "Moralis",
+    "chainstack.com": "Chainstack",
+    "lava.network": "Lava Network",
+    "pokt.network": "Pocket Network",
+    "subquery.network": "SubQuery",
+    "dappradar.com": "DappRadar",
+    "cryptorank.io": "CryptoRank",
+    # AI / decentralized compute
+    "bittensor.com": "Bittensor",
+    "render.network": "Render",
+    "akash.network": "Akash",
+    "grass.io": "Grass",
+    "availproject.org": "Avail",
+    "gensyn.ai": "Gensyn",
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -443,6 +536,17 @@ SUSPICIOUS_TLDS = {
     # are the same sub-$2 first-year class that dominates Spamhaus /
     # Interisle abuse rankings alongside the TLDs already listed.
     "best", "plus", "ooo", "red", "blue", "pink", "black", "gold",
+    # Additions 2026-12-08 (v1.0.7): cheap bulk-registration TLDs
+    # that recur in 2026 phishing reports — .guru/.ninja/.rocks/
+    # .cool/.today/.agency/.cheap/.download (malware-distribution
+    # pages), .email (fake-webmail phishing), .sucks/.fail/.wtf
+    # (sub-$2 joke TLDs that dominate throwaway scam domains).
+    # Deliberately NOT added: .network — high abuse counts but also
+    # the home of many legit crypto projects (avax.network,
+    # celestia.org aside, chain.link's peers live there), so
+    # flagging it would drown the signal.
+    "guru", "ninja", "rocks", "cool", "today", "email", "agency",
+    "cheap", "download", "sucks", "fail", "wtf",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -472,6 +576,18 @@ SCAM_WORDS = {
     # rule as above.
     "waitlist", "whitelist", "quest", "quests", "lucky", "staking",
     "tasks",
+    # Added 2026-12-08 (v1.0.7): the wording airdrop scams now use
+    # for fake spin-wheel / vault / bridge / early-access claim
+    # pages — "spin"/"wheel" (spin-the-wheel claims), "vault" (fake
+    # vault claims), "bridge" (fake bridge portals), "early"/
+    # "access" (fake early-access registration), "register" (fake
+    # registration pages), "support" (fake-support pages, e.g.
+    # metamasksupport.com). Same glued-brand rule as above.
+    # Deliberately NOT added: "swap" — a brand glued to "swap"
+    # ("baseswap") is also a real DEX naming pattern, so flagging
+    # it would false-positive on legit projects.
+    "spin", "wheel", "vault", "bridge", "early", "access",
+    "register", "support",
 }
 
 URL_SHORTENERS = {
@@ -806,18 +922,28 @@ def check_url(raw_url):
             # Brand glued to a scam word inside one token, e.g.
             # uniswapclaim / claimuniswap / ensairdrop.
             #
-            # BUG fixed in v1.0.3: the old check matched the brand as a raw
-            # substring of the domain (brand in reg.replace("-", "")).
-            # Short brand names are ordinary English words, so legit sites
-            # false-positived to MEDIUM (30): python.org (Pyth),
-            # database.com (Base), lenscrafters.com (Lens),
-            # scrolling.com (Scroll), blurt.blog (Blur). And the reverse
-            # miss: ensairdrop.com scored LOW (10) because short brands
-            # were only matched as whole tokens. A glued brand now counts
-            # only when the rest of the token is a scam word — so
-            # "uniswapclaim" flags but "database" (remainder "data") does
-            # not, and short brands get glued-match coverage too.
-            for token in reg_tokens:
+            # (v1.0.3: the old check matched the brand as a raw
+            # substring of the domain, so legit sites false-positived
+            # — python.org (Pyth), database.com (Base),
+            # lenscrafters.com (Lens), scrolling.com (Scroll),
+            # blurt.blog (Blur) — while ensairdrop.com scored LOW
+            # because short brands only matched as whole tokens. A
+            # glued brand now counts only when the rest of the token
+            # is a scam word, so "uniswapclaim" flags but "database"
+            # (remainder "data") does not.)
+            #
+            # BUG fixed in v1.0.7: the glued check only ran over
+            # tokens of the registrable domain, never over subdomain
+            # labels — so uniswapclaim.evil.com scored LOW (10) while
+            # the same glue on uniswapclaim.xyz was caught, and a
+            # scammer only had to move the glue into a subdomain to
+            # slip through. The check now runs over the registrable
+            # domain tokens AND the subdomain labels (the union is a
+            # superset, so registrable-domain behaviour is unchanged).
+            # The scam-word guard still protects ordinary words:
+            # uniswapdocs.example.com (remainder "docs") is not
+            # flagged, only a remainder that is itself a scam word.
+            for token in reg_tokens | host_labels:
                 if brand in token and token != brand:
                     i = token.find(brand)
                     if token[:i] in SCAM_WORDS or token[i + len(brand):] in SCAM_WORDS:
