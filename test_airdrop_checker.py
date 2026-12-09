@@ -267,6 +267,57 @@ class UrlTestCase(unittest.TestCase):
                 self.assertEqual(r["level"], "LOW")
                 self.assertEqual(r["verdict"], "trusted")
 
+    def test_v109_official_domains_trusted(self):
+        for url in ("https://kaspa.org", "https://xrpl.org",
+                    "https://ripple.com", "https://stellar.org",
+                    "https://internetcomputer.org",
+                    "https://ravencoin.org", "https://digibyte.org",
+                    "https://bitcoincash.org", "https://nimiq.com",
+                    "https://oasys.games", "https://peaq.network",
+                    "https://shardeum.org", "https://manta.network",
+                    "https://e.cash", "https://golem.network",
+                    "https://superfluid.finance", "https://sablier.com",
+                    "https://prismafinance.com",
+                    "https://gravita.finance", "https://tokemak.xyz",
+                    "https://redacted.finance",
+                    "https://defisaver.com", "https://instadapp.io",
+                    "https://snowtrace.io", "https://solana.fm",
+                    "https://solanabeach.io", "https://celoscan.io",
+                    "https://ftmscan.com", "https://lineascan.build",
+                    "https://blastscan.io", "https://scrollscan.com",
+                    "https://berascan.com", "https://sonicscan.org",
+                    "https://helius.dev", "https://syndica.io",
+                    "https://wormholescan.io", "https://growthepie.xyz",
+                    "https://primeintellect.ai",
+                    "https://nousresearch.com", "https://allora.network",
+                    "https://humanityprotocol.com",
+                    "https://levelusd.xyz", "https://fuzzland.io",
+                    "https://osec.io", "https://codehawks.com",
+                    "https://cyfrin.io",
+                    "https://runtimeverification.com",
+                    "https://hexens.io", "https://mixbytes.io",
+                    "https://abdk.consulting", "https://dedaub.com",
+                    "https://blocksec.com", "https://gopluslabs.io",
+                    "https://scamsniffer.io", "https://revoke.cash",
+                    "https://forta.org", "https://ambire.com",
+                    "https://blocto.app", "https://mathwallet.org",
+                    "https://tokenpocket.pro", "https://gridplus.io",
+                    "https://keystonewallet.com",
+                    "https://dcentwallet.com", "https://hitbtc.com",
+                    "https://exmo.com", "https://latoken.com",
+                    "https://zb.com", "https://coinmetro.com",
+                    "https://btcc.com", "https://godsunchained.com",
+                    "https://splinterlands.com", "https://illuvium.io",
+                    "https://treasure.lol", "https://sudoswap.xyz",
+                    "https://nftx.io", "https://simplehash.com",
+                    "https://poap.xyz", "https://nouns.wtf",
+                    "https://nouns.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
     def test_unknown_clean_domain_not_trusted(self):
         # v1.0.4 bug fix: an unknown domain with no red flags scored 0
         # and was labelled "trusted" (https://example.com came back
@@ -322,6 +373,66 @@ class UrlTestCase(unittest.TestCase):
                 self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
         # Transpositions are distance 2 (two substitutions).
         for url in ("https://tzeos.com", "https://flwo.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
+
+    def test_typosquat_of_v109_domain(self):
+        # One-char-off against the v1.0.9 domains.
+        for url in ("https://kaspaa.org", "https://xrppl.org",
+                    "https://ripplee.com", "https://stellarr.org",
+                    "https://internetcomputerr.org",
+                    "https://ravencoinn.org", "https://digibytee.org",
+                    "https://bitcoincashh.org", "https://nimiqq.com",
+                    "https://oasyss.games", "https://peaqq.network",
+                    "https://shardeumm.org", "https://mantaa.network",
+                    "https://golemm.network",
+                    "https://superfluidd.finance", "https://sablierr.com",
+                    "https://prismafinancee.com",
+                    "https://gravitaa.finance", "https://tokemakk.xyz",
+                    "https://redactedd.finance",
+                    "https://defisaverr.com", "https://instadappp.io",
+                    "https://snowtracee.io", "https://solanaa.fm",
+                    "https://solanabeachh.io", "https://celoscann.io",
+                    "https://ftmscann.com", "https://lineascann.build",
+                    "https://blastscann.io", "https://scrollscann.com",
+                    "https://berascann.com", "https://sonicscann.org",
+                    "https://heliuss.dev", "https://syndicaa.io",
+                    "https://wormholescann.io",
+                    "https://growthepiee.xyz",
+                    "https://primeintellectt.ai",
+                    "https://nousresearchh.com",
+                    "https://alloraa.network",
+                    "https://humanityprotocoll.com",
+                    "https://levelusdd.xyz", "https://fuzzlandd.io",
+                    "https://osecc.io", "https://codehawkss.com",
+                    "https://cyfrinn.io",
+                    "https://runtimeverificationn.com",
+                    "https://hexenss.io", "https://mixbytess.io",
+                    "https://abdkk.consulting", "https://dedaubb.com",
+                    "https://blocksecc.com", "https://gopluslabss.io",
+                    "https://scamsnifferr.io", "https://revokee.cash",
+                    "https://fortaa.org", "https://ambiree.com",
+                    "https://bloctoo.app", "https://mathwallett.org",
+                    "https://tokenpockett.pro", "https://gridpluss.io",
+                    "https://keystonewallett.com",
+                    "https://dcentwallett.com", "https://hitbtcc.com",
+                    "https://exmoo.com", "https://latokenn.com",
+                    "https://zbb.com", "https://coinmetroo.com",
+                    "https://btccc.com",
+                    "https://godsunchainedd.com",
+                    "https://splinterlandss.com",
+                    "https://illuviumm.io", "https://treasuree.lol",
+                    "https://sudoswapp.xyz", "https://nftxx.io",
+                    "https://simplehashh.com", "https://poapp.xyz",
+                    "https://nounss.wtf", "https://nounss.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+        # Transpositions are distance 2.
+        for url in ("https://kapsa.org", "https://rippel.com",
+                    "https://stlelar.org", "https://matna.network",
+                    "https://rveoke.cash", "https://fotra.org"):
             with self.subTest(url=url):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
@@ -487,6 +598,90 @@ class UrlTestCase(unittest.TestCase):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
 
+    def test_new_scam_words_glued_v109(self):
+        # v1.0.9: "kyc" / "verification" / "secure" / "update" /
+        # "restore" / "recover" / "recovery" / "sync" / "import" /
+        # "backup" / "seed" / "phrase" / "unlock" / "activate" /
+        # "confirm" / "approve" / "gas" / "refund" /
+        # "compensation" / "insurance" / "vote" / "governance" /
+        # "delegate" / "stake" are the wording airdrop/wallet scams
+        # now use for fake wallet-verification, seed-phrase-phishing
+        # and fake-governance claim pages — a brand glued to one of
+        # them is a scam pattern.
+        for url in ("https://uniswapkyc.com",
+                    "https://ensverification.xyz",
+                    "https://jupitersecure.com",
+                    "https://uniswapupdate.xyz",
+                    "https://metamaskrestore.com",
+                    "https://uniswaprecover.xyz",
+                    "https://ensrecovery.com",
+                    "https://basesync.app",
+                    "https://metamaskimport.com",
+                    "https://uniswapbackup.xyz",
+                    "https://jupiterseed.com",
+                    "https://ensphrase.xyz",
+                    "https://baseunlock.app",
+                    "https://uniswapactivate.com",
+                    "https://jupiterconfirm.xyz",
+                    "https://ensapprove.com",
+                    "https://basegas.app",
+                    "https://uniswaprefund.xyz",
+                    "https://jupitercompensation.com",
+                    "https://ensinsurance.xyz",
+                    "https://uniswapvote.com",
+                    "https://basegovernance.app",
+                    "https://jupiterdelegate.xyz",
+                    "https://ensstake.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
+    def test_brand_collision_domains_v109(self):
+        # v1.0.9 bug fix: these registrable domains share a brand
+        # word with a crypto project but belong to a different,
+        # established company (Sky Group, Plume WiFi, Mode Analytics,
+        # INK news, Tempo, B3, Suishouji, CELO, ONDO socks, Katana,
+        # SOPHON, Stellar Holdings, Manta, Revoke, Ben Forta). Before
+        # the fix sky.com scored HIGH (50), ink.com HIGH (50) and the
+        # rest MEDIUM (30) as brand abuse. They must get no brand
+        # points and no typo-squat points (sky.com is 2 edits from
+        # okx.com, ink.com 2 from ankr.com, sui.com 2 from sui.io —
+        # coincidence, not a lookalike). Score is 10: only "link did
+        # not resolve" (mocked offline). They are still NOT trusted —
+        # none is in KNOWN_OFFICIAL — so the verdict is caution.
+        for url in ("https://sky.com", "https://plume.com",
+                    "https://mode.com", "https://ink.com",
+                    "https://tempo.com", "https://b3.com",
+                    "https://sui.com", "https://celo.com",
+                    "https://ondo.com", "https://katana.com",
+                    "https://sophon.com", "https://stellar.com",
+                    "https://manta.com", "https://revoke.com",
+                    "https://forta.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "typo-squat"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "possible typo-squat"), 0, r["flags"])
+                self.assertEqual(r["score"], 10, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "caution")
+        # The exemption is surgical: the same brand word on a
+        # different registrable domain is still flagged...
+        for url in ("https://sky-claim.com", "https://plume-claim.org",
+                    "https://mode-airdrop.com",
+                    "https://stellar-claim.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+        # ...a different brand in a subdomain of a collision domain
+        # is still flagged...
+        r = ac.check_url("https://uniswap.sky.com")
+        self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+        # ...and a one-char-off lookalike of the crypto brand itself
+        # still flags as a typo-squat.
+        r = ac.check_url("https://skyy.money")
+        self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+
     def test_backslash_in_authority_is_not_trusted_v108(self):
         # v1.0.8 bug fix: browsers treat "\" as "/" in http(s) URLs
         # (WHATWG URL spec), but urlparse() does not — so
@@ -621,6 +816,15 @@ class UrlTestCase(unittest.TestCase):
                 r = ac.check_url(f"https://example-airdrop.{tld}")
                 self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
 
+    def test_v109_new_suspicious_tlds(self):
+        for tld in ("tube", "video", "audio", "photo", "photos",
+                    "directory", "enterprises", "holdings",
+                    "ventures", "bet", "casino", "poker", "xxx",
+                    "sale", "deals", "games"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
     def test_v108_new_suspicious_tlds(self):
         for tld in ("systems", "global", "international", "homes",
                     "city", "earth", "center", "company", "group",
@@ -738,7 +942,11 @@ class UrlTestCase(unittest.TestCase):
                     "wtf",
                     "systems", "global", "international", "homes",
                     "city", "earth", "center", "company", "group",
-                    "team", "pub", "life"):
+                    "team", "pub", "life",
+                    "tube", "video", "audio", "photo", "photos",
+                    "directory", "enterprises", "holdings",
+                    "ventures", "bet", "casino", "poker", "xxx",
+                    "sale", "deals", "games"):
             self.assertIn(tld, ac.SUSPICIOUS_TLDS)
         for domain in ("chain.link", "avax.network", "base.org", "sui.io",
                        "hyperliquid.xyz", "ledger.com", "dydx.trade",
@@ -866,15 +1074,54 @@ class UrlTestCase(unittest.TestCase):
                        "reserve.org", "gyro.money", "agora.finance",
                        "mountainprotocol.com", "m0.org", "tally.xyz",
                        "boardroom.io", "daodao.zone", "aragon.org",
-                       "colony.io"):
+                       "colony.io",
+                       "kaspa.org", "xrpl.org", "ripple.com",
+                       "stellar.org", "internetcomputer.org",
+                       "ravencoin.org", "digibyte.org",
+                       "bitcoincash.org", "nimiq.com", "oasys.games",
+                       "peaq.network", "shardeum.org",
+                       "manta.network", "e.cash", "golem.network",
+                       "superfluid.finance", "sablier.com",
+                       "prismafinance.com", "gravita.finance",
+                       "tokemak.xyz", "redacted.finance",
+                       "defisaver.com", "instadapp.io",
+                       "snowtrace.io", "solana.fm", "solanabeach.io",
+                       "celoscan.io", "ftmscan.com",
+                       "lineascan.build", "blastscan.io",
+                       "scrollscan.com", "berascan.com",
+                       "sonicscan.org", "helius.dev", "syndica.io",
+                       "wormholescan.io", "growthepie.xyz",
+                       "primeintellect.ai", "nousresearch.com",
+                       "allora.network", "humanityprotocol.com",
+                       "levelusd.xyz", "fuzzland.io", "osec.io",
+                       "codehawks.com", "cyfrin.io",
+                       "runtimeverification.com", "hexens.io",
+                       "mixbytes.io", "abdk.consulting",
+                       "dedaub.com", "blocksec.com", "gopluslabs.io",
+                       "scamsniffer.io", "revoke.cash", "forta.org",
+                       "ambire.com", "blocto.app", "mathwallet.org",
+                       "tokenpocket.pro", "gridplus.io",
+                       "keystonewallet.com", "dcentwallet.com",
+                       "hitbtc.com", "exmo.com", "latoken.com",
+                       "zb.com", "coinmetro.com", "btcc.com",
+                       "godsunchained.com", "splinterlands.com",
+                       "illuvium.io", "treasure.lol", "sudoswap.xyz",
+                       "nftx.io", "simplehash.com", "poap.xyz",
+                       "nouns.wtf", "nouns.com"):
             self.assertIn(domain, ac.KNOWN_OFFICIAL)
         for word in ("sweepstakes", "raffle", "lottery", "jackpot",
                      "winner", "winners", "selected", "exclusive",
                      "limited", "urgent", "migrate", "migration",
-                     "upgrade"):
+                     "upgrade",
+                     "kyc", "verification", "secure", "update",
+                     "restore", "recover", "recovery", "sync",
+                     "import", "backup", "seed", "phrase", "unlock",
+                     "activate", "confirm", "approve", "gas",
+                     "refund", "compensation", "insurance", "vote",
+                     "governance", "delegate", "stake"):
             self.assertIn(word, ac.SCAM_WORDS)
-        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 471)
-        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 121)
+        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 550)
+        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 137)
 
 
 class HelperTestCase(unittest.TestCase):

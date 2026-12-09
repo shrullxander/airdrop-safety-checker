@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.8"
+VERSION = "1.0.9"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -573,6 +573,151 @@ KNOWN_OFFICIAL = {
     "daodao.zone": "DAODAO",
     "aragon.org": "Aragon",
     "colony.io": "Colony",
+    # Added 2026-12-09 (v1.0.9) — L1s/L2s, DeFi, infra/data, AI,
+    # stablecoins, security, wallets, CEXs and NFT/gaming. Every entry
+    # below is the project's real official domain (verified from the
+    # project's own site/docs); adding one also extends typo-squat
+    # and brand-abuse coverage. Names are the full project name, so
+    # the brand is the full label/name — e.g. "Prisma Finance" (not
+    # bare "Prisma") and "Keystone Wallet" (not bare "Keystone") —
+    # because a bare common-word brand would false-positive on
+    # unrelated companies (see BRAND_COLLISIONS below).
+    # L1s / L2s
+    "kaspa.org": "Kaspa",
+    "xrpl.org": "XRPL",
+    "ripple.com": "Ripple",
+    "stellar.org": "Stellar",
+    "internetcomputer.org": "Internet Computer",
+    "ravencoin.org": "Ravencoin",
+    "digibyte.org": "DigiByte",
+    "bitcoincash.org": "Bitcoin Cash",
+    "nimiq.com": "Nimiq",
+    "oasys.games": "Oasys",
+    "peaq.network": "peaq",
+    "shardeum.org": "Shardeum",
+    "manta.network": "Manta",
+    "e.cash": "eCash",
+    "golem.network": "Golem",
+    # DeFi
+    "superfluid.finance": "Superfluid",
+    "sablier.com": "Sablier",
+    "prismafinance.com": "Prisma Finance",
+    "gravita.finance": "Gravita",
+    "tokemak.xyz": "Tokemak",
+    "redacted.finance": "Redacted",
+    "defisaver.com": "DeFi Saver",
+    "instadapp.io": "Instadapp",
+    # Infra / data
+    "snowtrace.io": "Snowtrace",
+    "solana.fm": "Solana FM",
+    "solanabeach.io": "Solana Beach",
+    "celoscan.io": "CeloScan",
+    "ftmscan.com": "FTMScan",
+    "lineascan.build": "LineaScan",
+    "blastscan.io": "BlastScan",
+    "scrollscan.com": "ScrollScan",
+    "berascan.com": "BeraScan",
+    "sonicscan.org": "SonicScan",
+    "helius.dev": "Helius",
+    "syndica.io": "Syndica",
+    "wormholescan.io": "WormholeScan",
+    "growthepie.xyz": "growthepie",
+    # AI / decentralized compute
+    "primeintellect.ai": "Prime Intellect",
+    "nousresearch.com": "Nous Research",
+    "allora.network": "Allora",
+    "humanityprotocol.com": "Humanity Protocol",
+    # Stablecoins
+    "levelusd.xyz": "Level USD",
+    # Security
+    "fuzzland.io": "Fuzzland",
+    "osec.io": "OtterSec",
+    "codehawks.com": "CodeHawks",
+    "cyfrin.io": "Cyfrin",
+    "runtimeverification.com": "Runtime Verification",
+    "hexens.io": "Hexens",
+    "mixbytes.io": "MixBytes",
+    "abdk.consulting": "ABDK",
+    "dedaub.com": "Dedaub",
+    "blocksec.com": "BlockSec",
+    "gopluslabs.io": "GoPlus Security",
+    "scamsniffer.io": "Scam Sniffer",
+    "revoke.cash": "Revoke.cash",
+    "forta.org": "Forta",
+    # Wallets
+    "ambire.com": "Ambire",
+    "blocto.app": "Blocto",
+    "mathwallet.org": "MathWallet",
+    "tokenpocket.pro": "TokenPocket",
+    "gridplus.io": "GridPlus",
+    "keystonewallet.com": "Keystone Wallet",
+    "dcentwallet.com": "D'CENT",
+    # CEXs
+    "hitbtc.com": "HitBTC",
+    "exmo.com": "EXMO",
+    "latoken.com": "LATOKEN",
+    "zb.com": "ZB",
+    "coinmetro.com": "CoinMetro",
+    "btcc.com": "BTCC",
+    # NFT / gaming
+    "godsunchained.com": "Gods Unchained",
+    "splinterlands.com": "Splinterlands",
+    "illuvium.io": "Illuvium",
+    "treasure.lol": "Treasure",
+    "sudoswap.xyz": "SudoSwap",
+    "nftx.io": "NFTX",
+    "simplehash.com": "SimpleHash",
+    "poap.xyz": "POAP",
+    "nouns.wtf": "Nouns",
+    "nouns.com": "Nouns",
+}
+
+# Registrable domains that share a brand word with a crypto project but
+# belong to a different, established company. The brand check would
+# otherwise flag a real site as brand abuse, and the typo-squat check
+# would flag it for sitting 1-2 edits from a short official domain
+# (sky.com is 2 edits from okx.com, ink.com 2 from ankr.com, sui.com
+# 2 from sui.io).
+#
+# BUG fixed in v1.0.9: before this list, sky.com scored HIGH (50),
+# ink.com HIGH (50), and plume.com / mode.com / tempo.com / b3.com /
+# celo.com / ondo.com / katana.com / sophon.com MEDIUM (30) — every
+# one of them a real site that merely shares a word with a crypto
+# brand. Each entry below was verified live 2026-12-09 (HTTP 200,
+# real content): sky.com = Sky Group (broadcaster), plume.com = Plume
+# (home WiFi), mode.com = Mode Analytics, ink.com = INK (news
+# portal), tempo.com = Tempo (software), b3.com = B3 (Brasil Bolsa
+# Balcão), sui.com = Suishouji (bookkeeping app), celo.com = CELO,
+# ondo.com = ONDO (socks), katana.com = Katana (inventory software),
+# sophon.com = SOPHON, stellar.com = Stellar Holdings, manta.com =
+# Manta (data), revoke.com = Revoke (data-privacy tool), forta.com =
+# Ben Forta. A collision exempts ONLY that brand word on that
+# registrable domain: sky-claim.com is still flagged (its registrable
+# domain is not listed), uniswap.sky.com is still flagged (a different
+# brand in a subdomain), and sky.evil.com is still flagged (a
+# different registrable domain). The exempted domain itself is still
+# NOT trusted — it is not in KNOWN_OFFICIAL — so it scores LOW /
+# caution ("not a known official site"), never trusted. Deliberately
+# NOT listed: arc.com / hemi.com (unreachable from here, unverified)
+# and golem.com / treasure.com (domain-for-sale pages — flagging a
+# parked page that borrows a project brand is correct, not a false
+# positive).
+BRAND_COLLISIONS = {
+    "sky.com": {"sky"},
+    "plume.com": {"plume"},
+    "mode.com": {"mode"},
+    "ink.com": {"ink"},
+    "tempo.com": {"tempo"},
+    "b3.com": {"b3"},
+    "sui.com": {"sui"},
+    "celo.com": {"celo"},
+    "ondo.com": {"ondo"},
+    "katana.com": {"katana"},
+    "sophon.com": {"sophon"},
+    "stellar.com": {"stellar"},
+    "manta.com": {"manta"},
+    "revoke.com": {"revoke"},
+    "forta.com": {"forta"},
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -648,6 +793,21 @@ SUSPICIOUS_TLDS = {
     # would.
     "systems", "global", "international", "homes", "city", "earth",
     "center", "company", "group", "team", "pub", "life",
+    # Additions 2026-12-09 (v1.0.9): cheap bulk-registration TLDs
+    # that recur in 2026 phishing reports — .tube/.video/.audio/
+    # .photo/.photos (media TLDs, sub-$2 first-year class),
+    # .directory/.enterprises/.holdings/.ventures (cheap business
+    # TLDs), .bet/.casino/.poker (gambling TLDs, high abuse share
+    # in Spamhaus data), .xxx (adult TLD, spam-heavy), .sale/
+    # .deals (promo TLDs that recur in fake-giveaway domains),
+    # .games (cheap gaming TLD used in fake-game/airdrop scams).
+    # Deliberately NOT added: .domains — it is the home of
+    # ens.domains, a known official domain here (the early return
+    # protects it, but flagging its TLD would still be noise);
+    # .app/.dev — major legitimate developer namespaces.
+    "tube", "video", "audio", "photo", "photos", "directory",
+    "enterprises", "holdings", "ventures", "bet", "casino",
+    "poker", "xxx", "sale", "deals", "games",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -699,6 +859,26 @@ SCAM_WORDS = {
     "sweepstakes", "raffle", "lottery", "jackpot", "winner",
     "winners", "selected", "exclusive", "limited", "urgent",
     "migrate", "migration", "upgrade",
+    # Added 2026-12-09 (v1.0.9): the wording airdrop/wallet scams
+    # now use for fake wallet-verification, seed-phrase-phishing
+    # and fake-governance claim pages — "kyc"/"verification"/
+    # "secure"/"update" (fake wallet-verification pages),
+    # "restore"/"recover"/"recovery"/"backup"/"sync"/"import"/
+    # "seed"/"phrase" (fake seed-phrase restore/sync pages),
+    # "unlock"/"activate"/"confirm"/"approve" (fake wallet-unlock
+    # pages), "gas" (fake gas-fee claims), "refund"/
+    # "compensation"/"insurance" (fake refund/compensation claims),
+    # "vote"/"governance"/"delegate" (fake governance-vote pages),
+    # "stake" (fake staking pages — the "staking" word from v1.0.6
+    # covers the -ing form, this covers the bare verb).
+    # Deliberately NOT added: "key"/"password"/"private" — too
+    # generic as glued remainders (a brand glued to "key" is as
+    # likely a real product name as a scam page).
+    "kyc", "verification", "secure", "update", "restore",
+    "recover", "recovery", "sync", "import", "backup", "seed",
+    "phrase", "unlock", "activate", "confirm", "approve", "gas",
+    "refund", "compensation", "insurance", "vote", "governance",
+    "delegate", "stake",
 }
 
 URL_SHORTENERS = {
@@ -990,17 +1170,25 @@ def check_url(raw_url):
         flag(15, f".{tld} is a TLD abused in phishing far more often than average.")
 
     # --- typosquat vs known official domains --------------------------------
+    # BUG fixed in v1.0.9: a registrable domain listed in
+    # BRAND_COLLISIONS is a real site owned by a different, established
+    # company — it is not a lookalike just because it sits 1-2 edits
+    # from a short official domain (sky.com is 2 edits from okx.com,
+    # ink.com 2 from ankr.com, sui.com 2 from sui.io), so the
+    # typo-squat flag is skipped for those domains. The brand check
+    # below skips their colliding brand word the same way.
     best, best_dist = None, 99
     for known in KNOWN_OFFICIAL:
         d = levenshtein(reg, known)
         if d < best_dist:
             best, best_dist = known, d
-    if best_dist == 1:
-        flag(35, f"One character away from the official {KNOWN_OFFICIAL[best]} domain ({best}) — likely a typo-squat.")
-    elif best_dist == 2:
-        flag(20, f"Very close to the official {KNOWN_OFFICIAL[best]} domain ({best}) — possible typo-squat.")
-    elif best_dist == 0:
-        pass  # handled above (exact match)
+    if reg not in BRAND_COLLISIONS:
+        if best_dist == 1:
+            flag(35, f"One character away from the official {KNOWN_OFFICIAL[best]} domain ({best}) — likely a typo-squat.")
+        elif best_dist == 2:
+            flag(20, f"Very close to the official {KNOWN_OFFICIAL[best]} domain ({best}) — possible typo-squat.")
+        elif best_dist == 0:
+            pass  # handled above (exact match)
 
     # --- brand name inside a different domain ---------------------------------
     # e.g. uniswap-claim-free.xyz: the brand is real, the domain is not.
@@ -1035,6 +1223,13 @@ def check_url(raw_url):
         flagged = False
         for brand in brands:
             if not brand:
+                continue
+            # BUG fixed in v1.0.9 (see BRAND_COLLISIONS): this brand
+            # word belongs to a different, established company on
+            # this registrable domain (e.g. "sky" on sky.com, the
+            # broadcaster — not Sky Money), so it is not brand abuse
+            # here. Other brands on the same domain are still checked.
+            if brand in BRAND_COLLISIONS.get(reg, set()):
                 continue
             if brand in reg_tokens:
                 flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
