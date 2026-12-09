@@ -224,6 +224,49 @@ class UrlTestCase(unittest.TestCase):
                 self.assertEqual(r["level"], "LOW")
                 self.assertEqual(r["verdict"], "trusted")
 
+    def test_v108_official_domains_trusted(self):
+        for url in ("https://story.foundation", "https://quai.network",
+                    "https://aleo.org", "https://aztec.network",
+                    "https://minaprotocol.com", "https://stacks.co",
+                    "https://nervos.org", "https://confluxnetwork.org",
+                    "https://kaia.io", "https://coredao.org",
+                    "https://b3.fun", "https://zircuit.com",
+                    "https://fluid.io", "https://moonwell.fi",
+                    "https://zerolend.xyz", "https://ionic.money",
+                    "https://kinetix.finance", "https://saucerswap.finance",
+                    "https://helixapp.com", "https://apex.exchange",
+                    "https://grvt.io", "https://paradex.trade",
+                    "https://extended.exchange", "https://lighter.xyz",
+                    "https://bitcoin.com", "https://bitopro.com",
+                    "https://max-exchange.com", "https://btse.com",
+                    "https://probit.com", "https://deepcoin.com",
+                    "https://okto.tech", "https://sequence.xyz",
+                    "https://privy.io", "https://dynamic.xyz",
+                    "https://magic.link", "https://web3auth.io",
+                    "https://supra.com", "https://everclear.org",
+                    "https://hyperlane.xyz", "https://omni.network",
+                    "https://union.build", "https://polymerlabs.org",
+                    "https://nosana.io", "https://fluence.network",
+                    "https://spheron.network", "https://storj.io",
+                    "https://sia.tech", "https://sound.xyz",
+                    "https://audius.co", "https://paragraph.xyz",
+                    "https://orb.club", "https://phaver.com",
+                    "https://decentraland.org", "https://sherlock.xyz",
+                    "https://code4rena.com", "https://cantina.xyz",
+                    "https://secure3.io", "https://verichains.io",
+                    "https://chainsecurity.com", "https://zellic.io",
+                    "https://spearbit.com", "https://reserve.org",
+                    "https://gyro.money", "https://agora.finance",
+                    "https://mountainprotocol.com", "https://m0.org",
+                    "https://tally.xyz", "https://boardroom.io",
+                    "https://daodao.zone", "https://aragon.org",
+                    "https://colony.io"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
     def test_unknown_clean_domain_not_trusted(self):
         # v1.0.4 bug fix: an unknown domain with no red flags scored 0
         # and was labelled "trusted" (https://example.com came back
@@ -279,6 +322,30 @@ class UrlTestCase(unittest.TestCase):
                 self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
         # Transpositions are distance 2 (two substitutions).
         for url in ("https://tzeos.com", "https://flwo.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
+
+    def test_typosquat_of_v108_domain(self):
+        # One-char-off against the v1.0.8 domains.
+        for url in ("https://storyy.foundation", "https://quaii.network",
+                    "https://aleoo.org", "https://aztecc.network",
+                    "https://minaprotocoll.com", "https://stackss.co",
+                    "https://nervoss.org", "https://confluxnetworkk.org",
+                    "https://kaiaa.io", "https://coredaoo.org",
+                    "https://b33.fun", "https://zircuitt.com",
+                    "https://fluidd.io", "https://moonwelll.fi",
+                    "https://bitcoinn.com", "https://sequencee.xyz",
+                    "https://privyy.io", "https://supraa.com",
+                    "https://hyperlanee.xyz", "https://sherlockk.xyz",
+                    "https://code4renaa.com", "https://tallyy.xyz",
+                    "https://reservee.org"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "typo-squat"), 35, r["flags"])
+        # Transpositions are distance 2.
+        for url in ("https://stroy.foundation", "https://fulid.io",
+                    "https://kaai.io", "https://talyl.xyz"):
             with self.subTest(url=url):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "possible typo-squat"), 20, r["flags"])
@@ -396,6 +463,53 @@ class UrlTestCase(unittest.TestCase):
                 r = ac.check_url(url)
                 self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
 
+    def test_new_scam_words_glued_v108(self):
+        # v1.0.8: "sweepstakes" / "raffle" / "lottery" / "jackpot" /
+        # "winner" / "winners" / "selected" / "exclusive" / "limited" /
+        # "urgent" / "migrate" / "migration" / "upgrade" are the
+        # wording airdrop scams now use for fake lottery / winner /
+        # migration / upgrade claim pages — a brand glued to one of
+        # them is a scam pattern.
+        for url in ("https://uniswapsweepstakes.com",
+                    "https://ensraffle.com",
+                    "https://baselottery.com",
+                    "https://uniswapjackpot.xyz",
+                    "https://jupiterwinner.com",
+                    "https://enswinners.xyz",
+                    "https://uniswapselected.com",
+                    "https://baseexclusive.app",
+                    "https://uniswaplimited.com",
+                    "https://jupiterurgent.xyz",
+                    "https://uniswapmigrate.com",
+                    "https://ensmigration.xyz",
+                    "https://metamaskupgrade.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
+    def test_backslash_in_authority_is_not_trusted_v108(self):
+        # v1.0.8 bug fix: browsers treat "\" as "/" in http(s) URLs
+        # (WHATWG URL spec), but urlparse() does not — so
+        # https://evil.com\@uniswap.org/ parsed with hostname
+        # "uniswap.org" and scored TRUSTED (0), while a browser
+        # actually visits evil.com. The URL is normalized the way a
+        # browser would before parsing, so this must never be trusted
+        # and the host must be evil.com.
+        r = ac.check_url("https://evil.com\\@uniswap.org/")
+        self.assertNotEqual(r["verdict"], "trusted")
+        self.assertEqual(r["host"], "evil.com")
+        # The reverse direction really does go to uniswap.org (the
+        # backslash becomes a path separator after the host), so it
+        # stays trusted — the fix must not over-correct.
+        r = ac.check_url("https://uniswap.org\\@evil.com/")
+        self.assertEqual(r["verdict"], "trusted")
+        self.assertEqual(r["host"], "uniswap.org")
+        # A tab inside the host is stripped by browsers too, so
+        # https://uniswap<TAB>.org is uniswap.org, not unknown.
+        r = ac.check_url("https://uniswap\t.org")
+        self.assertEqual(r["verdict"], "trusted")
+        self.assertEqual(r["host"], "uniswap.org")
+
     def test_new_scam_words_glued_v107(self):
         # v1.0.7: "spin" / "wheel" / "vault" / "bridge" / "early" /
         # "access" / "register" / "support" are the wording airdrop
@@ -507,6 +621,14 @@ class UrlTestCase(unittest.TestCase):
                 r = ac.check_url(f"https://example-airdrop.{tld}")
                 self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
 
+    def test_v108_new_suspicious_tlds(self):
+        for tld in ("systems", "global", "international", "homes",
+                    "city", "earth", "center", "company", "group",
+                    "team", "pub", "life"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
     def test_v107_new_suspicious_tlds(self):
         for tld in ("guru", "ninja", "rocks", "cool", "today", "email",
                     "agency", "cheap", "download", "sucks", "fail",
@@ -613,7 +735,10 @@ class UrlTestCase(unittest.TestCase):
                     "black", "gold",
                     "guru", "ninja", "rocks", "cool", "today", "email",
                     "agency", "cheap", "download", "sucks", "fail",
-                    "wtf"):
+                    "wtf",
+                    "systems", "global", "international", "homes",
+                    "city", "earth", "center", "company", "group",
+                    "team", "pub", "life"):
             self.assertIn(tld, ac.SUSPICIOUS_TLDS)
         for domain in ("chain.link", "avax.network", "base.org", "sui.io",
                        "hyperliquid.xyz", "ledger.com", "dydx.trade",
@@ -715,10 +840,41 @@ class UrlTestCase(unittest.TestCase):
                        "subquery.network", "dappradar.com",
                        "cryptorank.io", "bittensor.com",
                        "render.network", "akash.network", "grass.io",
-                       "availproject.org", "gensyn.ai"):
+                       "availproject.org", "gensyn.ai",
+                       "story.foundation", "quai.network", "aleo.org",
+                       "aztec.network", "minaprotocol.com", "stacks.co",
+                       "nervos.org", "confluxnetwork.org", "kaia.io",
+                       "coredao.org", "b3.fun", "zircuit.com",
+                       "fluid.io", "moonwell.fi", "zerolend.xyz",
+                       "ionic.money", "kinetix.finance",
+                       "saucerswap.finance", "helixapp.com",
+                       "apex.exchange", "grvt.io", "paradex.trade",
+                       "extended.exchange", "lighter.xyz",
+                       "bitcoin.com", "bitopro.com", "max-exchange.com",
+                       "btse.com", "probit.com", "deepcoin.com",
+                       "okto.tech", "sequence.xyz", "privy.io",
+                       "dynamic.xyz", "magic.link", "web3auth.io",
+                       "supra.com", "everclear.org", "hyperlane.xyz",
+                       "omni.network", "union.build", "polymerlabs.org",
+                       "nosana.io", "fluence.network", "spheron.network",
+                       "storj.io", "sia.tech", "sound.xyz",
+                       "audius.co", "paragraph.xyz", "orb.club",
+                       "phaver.com", "decentraland.org",
+                       "sherlock.xyz", "code4rena.com", "cantina.xyz",
+                       "secure3.io", "verichains.io",
+                       "chainsecurity.com", "zellic.io", "spearbit.com",
+                       "reserve.org", "gyro.money", "agora.finance",
+                       "mountainprotocol.com", "m0.org", "tally.xyz",
+                       "boardroom.io", "daodao.zone", "aragon.org",
+                       "colony.io"):
             self.assertIn(domain, ac.KNOWN_OFFICIAL)
-        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 400)
-        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 109)
+        for word in ("sweepstakes", "raffle", "lottery", "jackpot",
+                     "winner", "winners", "selected", "exclusive",
+                     "limited", "urgent", "migrate", "migration",
+                     "upgrade"):
+            self.assertIn(word, ac.SCAM_WORDS)
+        self.assertGreaterEqual(len(ac.KNOWN_OFFICIAL), 471)
+        self.assertGreaterEqual(len(ac.SUSPICIOUS_TLDS), 121)
 
 
 class HelperTestCase(unittest.TestCase):

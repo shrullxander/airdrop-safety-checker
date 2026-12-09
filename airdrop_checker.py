@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.7"
+VERSION = "1.0.8"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -484,6 +484,95 @@ KNOWN_OFFICIAL = {
     "grass.io": "Grass",
     "availproject.org": "Avail",
     "gensyn.ai": "Gensyn",
+    # Added 2026-12-09 (v1.0.8) — L1s/L2s, DeFi, CEXs, wallets,
+    # infra/bridges/storage, NFT/social, security, stablecoins and
+    # DAOs. Every entry below is the project's real official domain
+    # (verified from the project's own site/docs); adding one also
+    # extends typo-squat and brand-abuse coverage. Deliberately NOT
+    # added: hey.xyz — the "hey" brand would false-positive on
+    # hey.com, a real email service, the same way a bare common-word
+    # brand would; the label is the brand, so a one-word common label
+    # with a big unrelated namesake stays out.
+    # L1s / L2s
+    "story.foundation": "Story Protocol",
+    "quai.network": "Quai Network",
+    "aleo.org": "Aleo",
+    "aztec.network": "Aztec",
+    "minaprotocol.com": "Mina Protocol",
+    "stacks.co": "Stacks",
+    "nervos.org": "Nervos",
+    "confluxnetwork.org": "Conflux",
+    "kaia.io": "Kaia",
+    "coredao.org": "Core DAO",
+    "b3.fun": "B3",
+    "zircuit.com": "Zircuit",
+    # DeFi
+    "fluid.io": "Fluid",
+    "moonwell.fi": "Moonwell",
+    "zerolend.xyz": "ZeroLend",
+    "ionic.money": "Ionic",
+    "kinetix.finance": "Kinetix",
+    "saucerswap.finance": "SauceSwap",
+    "helixapp.com": "Helix",
+    "apex.exchange": "ApeX Protocol",
+    "grvt.io": "GRVT",
+    "paradex.trade": "Paradex",
+    "extended.exchange": "Extended Exchange",
+    "lighter.xyz": "Lighter",
+    # CEXs
+    "bitcoin.com": "Bitcoin.com",
+    "bitopro.com": "BitoPro",
+    "max-exchange.com": "MAX Exchange",
+    "btse.com": "BTSE",
+    "probit.com": "ProBit",
+    "deepcoin.com": "Deepcoin",
+    # Wallets
+    "okto.tech": "Okto",
+    "sequence.xyz": "Sequence Wallet",
+    "privy.io": "Privy",
+    "dynamic.xyz": "Dynamic",
+    "magic.link": "Magic Link",
+    "web3auth.io": "Web3Auth",
+    # Infra / bridges / storage
+    "supra.com": "Supra",
+    "everclear.org": "Everclear",
+    "hyperlane.xyz": "Hyperlane",
+    "omni.network": "Omni Network",
+    "union.build": "Union",
+    "polymerlabs.org": "Polymer",
+    "nosana.io": "Nosana",
+    "fluence.network": "Fluence",
+    "spheron.network": "Spheron",
+    "storj.io": "Storj",
+    "sia.tech": "Sia",
+    # NFT / social / gaming
+    "sound.xyz": "Sound",
+    "audius.co": "Audius",
+    "paragraph.xyz": "Paragraph",
+    "orb.club": "Orb",
+    "phaver.com": "Phaver",
+    "decentraland.org": "Decentraland",
+    # Security
+    "sherlock.xyz": "Sherlock",
+    "code4rena.com": "Code4rena",
+    "cantina.xyz": "Cantina",
+    "secure3.io": "Secure3",
+    "verichains.io": "VeriChains",
+    "chainsecurity.com": "ChainSecurity",
+    "zellic.io": "Zellic",
+    "spearbit.com": "Spearbit",
+    # Stablecoins
+    "reserve.org": "Reserve Protocol",
+    "gyro.money": "Gyro",
+    "agora.finance": "Agora",
+    "mountainprotocol.com": "Mountain Protocol",
+    "m0.org": "M0",
+    # DAOs / governance
+    "tally.xyz": "Tally",
+    "boardroom.io": "Boardroom",
+    "daodao.zone": "DAODAO",
+    "aragon.org": "Aragon",
+    "colony.io": "Colony",
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -547,6 +636,18 @@ SUSPICIOUS_TLDS = {
     # flagging it would drown the signal.
     "guru", "ninja", "rocks", "cool", "today", "email", "agency",
     "cheap", "download", "sucks", "fail", "wtf",
+    # Additions 2026-12-09 (v1.0.8): cheap bulk-registration TLDs
+    # that recur in 2026 phishing reports — .systems/.global/
+    # .international/.homes/.city/.earth/.center/.company/.group/
+    # .team/.pub/.life (sub-$2 first-year class, same abuse profile
+    # as the TLDs already listed).
+    # Deliberately NOT added: .zone — high abuse counts but also the
+    # home of legit crypto projects (osmosis.zone, stargaze.zone,
+    # penumbra.zone, daodao.zone are known official domains here),
+    # so flagging it would drown the signal the same way .network
+    # would.
+    "systems", "global", "international", "homes", "city", "earth",
+    "center", "company", "group", "team", "pub", "life",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -588,6 +689,16 @@ SCAM_WORDS = {
     # it would false-positive on legit projects.
     "spin", "wheel", "vault", "bridge", "early", "access",
     "register", "support",
+    # Added 2026-12-09 (v1.0.8): the wording airdrop scams now use
+    # for fake lottery / winner / migration / upgrade claim pages —
+    # "sweepstakes"/"raffle"/"lottery"/"jackpot" (fake lottery draws),
+    # "winner"/"winners"/"selected" (fake "you were selected" pages),
+    # "exclusive"/"limited"/"urgent" (fake urgency-gated claims),
+    # "migrate"/"migration"/"upgrade" (fake token-migration and
+    # wallet-upgrade pages). Same glued-brand rule as above.
+    "sweepstakes", "raffle", "lottery", "jackpot", "winner",
+    "winners", "selected", "exclusive", "limited", "urgent",
+    "migrate", "migration", "upgrade",
 }
 
 URL_SHORTENERS = {
@@ -817,7 +928,18 @@ def domain_age_days(host):
 # URL mode
 # ---------------------------------------------------------------------------
 def check_url(raw_url):
-    url = raw_url.strip()
+    # BUG fixed in v1.0.8: browsers treat "\" as "/" in http(s) URLs
+    # (WHATWG URL spec) and strip ASCII tab / LF / CR from the URL
+    # before parsing, but urlparse() does neither — so
+    # https://evil.com\@uniswap.org/ parsed with hostname
+    # "uniswap.org" and scored TRUSTED (0), while a browser actually
+    # visits evil.com. Normalize the same way a browser would before
+    # parsing, so the host checked is the host a browser would visit.
+    # (The reverse direction, https://uniswap.org\@evil.com/, really
+    # does go to uniswap.org — the backslash becomes a path separator
+    # after the host — so it stays trusted, as the test pins.)
+    url = "".join(c for c in raw_url.strip() if c not in "\t\r\n")
+    url = url.replace("\\", "/")
     if not url.lower().startswith(("http://", "https://")):
         url = "https://" + url
     parsed = urlparse(url)
