@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.0.9"
+VERSION = "1.1.0"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -238,7 +238,13 @@ KNOWN_OFFICIAL = {
     "getmonero.org": "Monero",
     "z.cash": "Zcash",
     "cardano.org": "Cardano",
-    "polkadot.com": "Polkadot",
+    # CORRECTION 2026-12-10 (v1.1.0): "polkadot.com" was listed here
+    # since v1.0.5 as Polkadot's official domain, but a live check
+    # shows it is a different company — "Polkadot - Private messaging
+    # and payments" — not the Polkadot network (polkadot.network).
+    # It is removed from the official list and moved to
+    # BRAND_COLLISIONS, so the real messaging site is no longer
+    # wrongly trusted, only exempted from the brand flag.
     "kusama.network": "Kusama",
     "hedera.com": "Hedera",
     "algorand.com": "Algorand",
@@ -670,6 +676,125 @@ KNOWN_OFFICIAL = {
     "poap.xyz": "POAP",
     "nouns.wtf": "Nouns",
     "nouns.com": "Nouns",
+    # Added 2026-12-10 (v1.1.0) — L1s/L2s, DeFi, DEX/aggregators,
+    # infra/data, bridges, wallets, CEXs, NFT/gaming, security. Every
+    # entry below is the project's real official domain (verified from
+    # the project's own site/docs); adding one also extends typo-squat
+    # and brand-abuse coverage. Collision checks done the same day:
+    # the .com twin of several of these is a different, established
+    # company (sonic.com = Sonic ISP, zapper.com = Zapper payments,
+    # aptos.com = Aptos POS, backpack.com = BackPack travel,
+    # fetch.com = Fetch Rewards,
+    # dia.com = Dia & Co, tac.com = Schneider TAC, tron.com = TRON
+    # Secure Email, juno.com = Juno ISP, cash.com = Cash loans,
+    # cashapp.com = Cash App's alternate domain, quicksilver.com =
+    # Quicksilver Software, enso.com = Stora Enso, gravity.com =
+    # Gravity) — all verified live 2026-12-10 and added to
+    # BRAND_COLLISIONS below, so the real site is not flagged. Two
+    # .com twins turned out to be the project itself (avalanche.com
+    # = Ava Labs, badger.com = BadgerDAO, superstate.com =
+    # Superstate) and are listed as official too. One more
+    # correction the same day: polkadot.com was listed as official
+    # since v1.0.5, but it is a messaging app, not the Polkadot
+    # network — it is removed from the official list and moved to
+    # BRAND_COLLISIONS (see the note at its old entry). Skipped on
+    # purpose: saga.xyz / usual.money / arcus.xyz / rhino.fi /
+    # plasma.to / meson.fi / babylonchain.io / mellow.finance /
+    # stride.zone / persistence.one — each one's .com twin is a
+    # real or unverifiable site sharing the brand word, and io.net
+    # / de.fi — their first label ("io"/"de") is a TLD token, so
+    # adding them would flag every .io / .de domain as brand abuse.
+    # L1s / L2s
+    "sonic.xyz": "Sonic",
+    "mantrachain.io": "MANTRA",
+    "xdc.org": "XDC Network",
+    "merlinchain.io": "Merlin Chain",
+    "bouncebit.io": "BounceBit",
+    "nibiru.fi": "Nibiru",
+    "neutron.org": "Neutron",
+    "juno.network": "Juno",
+    "astroport.fi": "Astroport",
+    "gravity.xyz": "Gravity",
+    "avalanche.network": "Avalanche",
+    "avalanche.com": "Avalanche",
+    "tron.network": "TRON",
+    "polkadot.network": "Polkadot",
+    "aptos.dev": "Aptos",
+    # DeFi
+    "stakedao.org": "Stake DAO",
+    "badger.finance": "Badger",
+    "badger.com": "Badger",
+    "ajna.finance": "Ajna",
+    "superstate.co": "Superstate",
+    "superstate.com": "Superstate",
+    "resolv.xyz": "Resolv",
+    "sperax.io": "Sperax",
+    "yala.xyz": "Yala",
+    "tac.build": "TAC",
+    "openocean.finance": "OpenOcean",
+    "cash.app": "Cash App",
+    # DEX / aggregators
+    "bebop.xyz": "Bebop",
+    "enso.finance": "Enso",
+    "thena.fi": "THENA",
+    "ramses.exchange": "Ramses",
+    "vooi.io": "Vooi",
+    "symm.io": "Symmio",
+    "sushi.com": "Sushi",
+    "dodoex.io": "DODO",
+    "variational.io": "Variational",
+    # Infra / data
+    "livepeer.org": "Livepeer",
+    "oceanprotocol.com": "Ocean Protocol",
+    "fetch.ai": "Fetch.ai",
+    "helium.com": "Helium",
+    "bandprotocol.com": "Band Protocol",
+    "dia.org": "DIA",
+    "chroniclelabs.org": "Chronicle",
+    "singularitynet.io": "SingularityNET",
+    "hivemapper.com": "Hivemapper",
+    "omniflix.network": "OmniFlix",
+    "cudos.org": "Cudos",
+    "desmos.network": "Desmos",
+    "zapper.xyz": "Zapper",
+    # Bridges
+    "routerprotocol.com": "Router Protocol",
+    "magpiexyz.io": "Magpie",
+    "symbiosis.finance": "Symbiosis",
+    "quicksilver.zone": "Quicksilver",
+    # Wallets
+    "coolwallet.io": "CoolWallet",
+    "secuxtech.com": "SecuX",
+    "ellipal.com": "ELLIPAL",
+    "bitbox.swiss": "BitBox",
+    "blockstream.com": "Blockstream",
+    "keepkey.com": "KeepKey",
+    "muun.com": "Muun",
+    "phoenix.acinq.co": "Phoenix Wallet",
+    # NOTE: a 3-label entry can never match the trusted check — the
+    # registrable domain of phoenix.acinq.co is acinq.co — so acinq.co
+    # is listed as official too ("ACINQ") and phoenix.acinq.co is
+    # trusted as its subdomain. The phoenix.acinq.co entry itself only
+    # contributes the "phoenix" brand, so phoenix-claim.com is still
+    # flagged.
+    "acinq.co": "ACINQ",
+    "breez.technology": "Breez",
+    "zeusln.com": "Zeus",
+    "alby.co": "Alby",
+    "phantom.com": "Phantom",
+    # CEXs
+    "etoro.com": "eToro",
+    "robinhood.com": "Robinhood",
+    "webull.com": "Webull",
+    "woox.io": "WOO X",
+    "backpack.exchange": "Backpack Exchange",
+    # NFT / gaming
+    "sandbox.game": "The Sandbox",
+    "apecoin.com": "ApeCoin",
+    "yuga.com": "Yuga Labs",
+    # Security
+    "slowmist.com": "SlowMist",
+    "blockaid.io": "Blockaid",
 }
 
 # Registrable domains that share a brand word with a crypto project but
@@ -718,6 +843,46 @@ BRAND_COLLISIONS = {
     "manta.com": {"manta"},
     "revoke.com": {"revoke"},
     "forta.com": {"forta"},
+    # Added 2026-12-10 (v1.1.0), all verified live the same day (HTTP
+    # 200, real content): sonic.com = Sonic (fiber ISP), zapper.com =
+    # Zapper (marketing/payments platform), aptos.com = Aptos
+    # (cloud POS/commerce), backpack.com = BackPack (travel),
+    # polkadot.com = Polkadot (private messaging app), fetch.com =
+    # Fetch (rewards app), dia.com = Dia & Co (clothing), tac.com =
+    # Schneider Electric's TAC (redirects to se.com), tron.com = TRON
+    # Secure Email, juno.com = Juno (ISP), cash.com = Cash (personal
+    # loans), quicksilver.com = Quicksilver Software, enso.com =
+    # Stora Enso, gravity.com = Gravity, desmos.com = Desmos Studio
+    # (graphing calculator), polkadot.com = Polkadot (private
+    # messaging app — NOT the Polkadot network; it was wrongly
+    # listed as official since v1.0.5 and is corrected here, see
+    # the note at its old entry). cashapp.com serves a
+    # Cloudflare challenge from here (content unverified), but it is
+    # Cash App's long-standing alternate domain, so it is exempted
+    # the same way — still NOT trusted, only not flagged as abuse.
+    # Deliberately NOT listed: saga.com / stride.com / persistence.com
+    # / plasma.com / arcus.com / meson.com / babylon.com / bitbox.com
+    # (unreachable or Cloudflare-challenged from here, unverified) —
+    # their chains were skipped from KNOWN_OFFICIAL instead; and
+    # neutron.com / sandbox.com / phoenix.com / mantra.com (parked /
+    # domain-portfolio pages — flagging them is correct, not a false
+    # positive, per the golem.com / treasure.com rule above).
+    "sonic.com": {"sonic"},
+    "zapper.com": {"zapper"},
+    "aptos.com": {"aptos"},
+    "backpack.com": {"backpack"},
+    "polkadot.com": {"polkadot"},
+    "fetch.com": {"fetch"},
+    "dia.com": {"dia"},
+    "tac.com": {"tac"},
+    "tron.com": {"tron"},
+    "juno.com": {"juno"},
+    "cash.com": {"cash"},
+    "cashapp.com": {"cashapp", "cash"},
+    "quicksilver.com": {"quicksilver"},
+    "enso.com": {"enso"},
+    "gravity.com": {"gravity"},
+    "desmos.com": {"desmos"},
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -808,6 +973,20 @@ SUSPICIOUS_TLDS = {
     "tube", "video", "audio", "photo", "photos", "directory",
     "enterprises", "holdings", "ventures", "bet", "casino",
     "poker", "xxx", "sale", "deals", "games",
+    # Additions 2026-12-10 (v1.1.0): cheap bulk-registration TLDs
+    # that recur in 2026 phishing/giveaway reports — .discount/
+    # .promo (promo TLDs, same class as .sale/.deals), .porn (adult
+    # TLD, spam-heavy like .xxx), .rip (abuse-prone short TLD),
+    # .delivery/.events/.expert/.flights/.tours/.voyage (cheap
+    # travel/event TLDs used in fake-ticket/giveaway domains),
+    # .fund (fake-fund/grant scams), .gifts (fake-gift claims),
+    # .news (cheap news-lookalike TLD), .pet (cheap pet-scam TLD),
+    # .tax (fake tax-refund pages), .tips (fake tip/reward pages).
+    # Deliberately NOT added: .zone/.network — major legitimate
+    # namespaces and home to real crypto projects.
+    "discount", "promo", "porn", "rip", "delivery", "events",
+    "expert", "flights", "fund", "gifts", "news", "pet", "tax",
+    "tips", "tours", "voyage",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -879,6 +1058,24 @@ SCAM_WORDS = {
     "phrase", "unlock", "activate", "confirm", "approve", "gas",
     "refund", "compensation", "insurance", "vote", "governance",
     "delegate", "stake",
+    # Added 2026-12-10 (v1.1.0): the wording airdrop/wallet scams
+    # now use for fake verification, sign-in and payout claim pages
+    # — "validate"/"validation"/"authenticate"/"auth" (fake
+    # wallet-validation pages), "sign"/"signature" (fake sign-a-
+    # message pages), "bind"/"linking" (fake bind-your-wallet
+    # pages), "check"/"checking" (fake eligibility-check pages),
+    # "claiming" (fake claiming pages), "airdrops"/"giveaways"/
+    # "drops" (plural/short forms of the v1.0.0 words), "faucet"
+    # (fake faucet claims), "testnet"/"mainnet" (fake testnet/
+    # mainnet-migration claims), "withdraw"/"withdrawal"/"payout"
+    # (fake withdraw-your-airdrop pages). Same glued-brand rule as
+    # above. Deliberately NOT added: "swap" (still a real DEX
+    # naming pattern — see v1.0.7 note), "key"/"password"/"private"
+    # (still too generic — see v1.0.9 note).
+    "validate", "validation", "authenticate", "auth", "sign",
+    "signature", "bind", "linking", "check", "checking",
+    "claiming", "airdrops", "giveaways", "drops", "faucet",
+    "testnet", "mainnet", "withdraw", "withdrawal", "payout",
 }
 
 URL_SHORTENERS = {
@@ -1011,6 +1208,42 @@ def has_confusables(text):
                 continue
             if name.startswith(("CYRILLIC", "GREEK")):
                 return True
+    return False
+
+
+def glued_remainder_is_scam(rem):
+    """Is the rest of a token (after removing a brand) a scam word?
+
+    BUG fixed in v1.1.0: the glued-brand check used to require the
+    remainder to be EXACTLY a scam word, so one junk character was
+    enough to slip past it — uniswapxclaim.evil-example.com scored
+    LOW (10) while uniswapclaim.xyz was caught, and a scammer only
+    had to insert an "x" or "1" between the brand and the scam word.
+    A remainder now also counts when it starts or ends with a scam
+    word of 4+ letters with at most 2 junk characters on the other
+    side ("xclaim", "claim1", "2xairdrop"). The 4-letter floor keeps
+    short words ("2x", "win", "get", "gas") from matching inside
+    ordinary words, and the 2-junk cap keeps real words out:
+    "learn" ends with "earn" but its leftover ("l") is 1 char, so
+    "uniswaplearn" now flags — a brand glued to a learn-to-earn
+    word is the pattern, not a real product name — while the pinned
+    false positives still pass: "database" (remainder "data"),
+    "python" ("on"), "consensus" ("cons"/"us"), "lenscrafters"
+    ("crafters"), "scrolling" ("ing"), "blurt" ("t") and
+    "baseswap" ("swap", deliberately not a scam word) are untouched.
+    The call site only passes remainders whose brand-adjacent
+    character is alphanumeric: a hyphen between brand and remainder
+    ("bluesky-claim") means separate words, not glue.
+    """
+    if rem in SCAM_WORDS:
+        return True
+    for w in SCAM_WORDS:
+        if len(w) < 4:
+            continue
+        if rem.startswith(w) and len(rem) - len(w) <= 2:
+            return True
+        if rem.endswith(w) and len(rem) - len(w) <= 2:
+            return True
     return False
 
 
@@ -1263,7 +1496,21 @@ def check_url(raw_url):
             for token in reg_tokens | host_labels:
                 if brand in token and token != brand:
                     i = token.find(brand)
-                    if token[:i] in SCAM_WORDS or token[i + len(brand):] in SCAM_WORDS:
+                    pre, suf = token[:i], token[i + len(brand):]
+                    # A separator between the brand and the rest
+                    # means the two are separate words, not glue:
+                    # "bluesky-claim" is Bluesky + claim, not Sky
+                    # brand abuse — the junk-separator rule below
+                    # only fires when the brand touches the remainder
+                    # directly (the remainder's brand-adjacent
+                    # character is alphanumeric). Hyphen-separated
+                    # brands are still caught by the whole-token
+                    # check above (reg_tokens splits on "-").
+                    pre_glued = bool(pre) and pre[-1].isalnum() and \
+                        glued_remainder_is_scam(pre)
+                    suf_glued = bool(suf) and suf[0].isalnum() and \
+                        glued_remainder_is_scam(suf)
+                    if pre_glued or suf_glued:
                         flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
                                  f"the real site is {known}.")
                         flagged = True
