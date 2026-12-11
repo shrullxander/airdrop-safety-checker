@@ -25,7 +25,7 @@ from urllib.parse import urlparse
 
 import requests
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -795,6 +795,138 @@ KNOWN_OFFICIAL = {
     # Security
     "slowmist.com": "SlowMist",
     "blockaid.io": "Blockaid",
+    # Added 2026-12-11 (v1.1.1) — L1s/L2s, DeFi, DEX/aggregators,
+    # infra/data, wallets, CEXs, NFT/gaming, security, media,
+    # payments. Every entry below is the project's real official
+    # domain (verified live the same day, HTTP 200 with real
+    # content); adding one also extends typo-squat and brand-abuse
+    # coverage. Collision checks done the same day: the .com twin
+    # of several of these is a different, established company
+    # (noble.com = Noble Supply, skip.com = Skip, perennial.com =
+    # Perennial wealth management, huma.com = Huma, premia.com =
+    # Banco Popular PREMIA, bancor.com = Bancor accounting,
+    # equilibria.com = Equilibria personality, leather.com =
+    # San Diego Leather Jacket Factory, frontier.com = Frontier
+    # Communications, ctrl.com = CTRL ERP, cosmostation.com =
+    # Cosmostation cosmetics, hey.com = Basecamp Hey,
+    # pixels.com = Pixels art marketplace, salusec.com =
+    # Salusec BV, juicebox.com = Juicebox AI recruiting,
+    # sourcify.com = Sourcify manufacturing, frame.com = FRAME
+    # dev-tools) — all verified live 2026-12-11 and added to
+    # BRAND_COLLISIONS below, so the real site is not flagged.
+    # The .com twin of several others is the project itself
+    # (enkrypt.com = Enkrypt, ethplorer.com redirects to
+    # ethplorer.io, mintscan.com = Mintscan, changenow.com =
+    # ChangeNOW, blockworks.com = Blockworks, pashov.com =
+    # Pashov Audit Group, webacy.com = Webacy, ostium.com =
+    # Ostium) — no collision needed. Dropped after live checks:
+    # movementlabs.xyz / penpie.xyz / nearblocks.io / aptoscan.com
+    # / l2scan.co / blowfish.xyz (connection fails from here),
+    # elixir.xyz (404 GitHub Pages "Site not found" — the project
+    # moved), blockchair.com (401, no content), harpie.io (now
+    # serves an unrelated gambling page, not Harpie), entangle.fi
+    # / zengo.com / tokensniffer.com / thedefiant.io /
+    # coingate.com / beincrypto.com / koinly.io / cointracker.io /
+    # bluefin.com / succinct.com / hypernative.com (Cloudflare
+    # challenge, content unverified), coindesk.com (429 Vercel
+    # checkpoint), theblock.co / cryptoslate.com (Cloudflare /
+    # Vercel checkpoint), rugdoc.io (520). Skipped on purpose:
+    # taho.com / abracadabra.com / layerswap.com (for-sale or
+    # acquisition-inquiry pages — flagging them is correct, not a
+    # false positive, per the golem.com / treasure.com rule);
+    # orderly.com / bigtime.com (placeholder pages); backed.com /
+    # suiscan.com / xaman.com / parallel.com / getfoundry.com /
+    # altlayer.com (empty or single-word pages, unverifiable);
+    # uma.com / kwenta.com / harvest.com / vest.com / mempool.com /
+    # simpleswap.com / mercuryo.com / foundation.com / decrypt.com /
+    # walletguard.com / starkscan.com (unreachable from here,
+    # unverified) — their brands were still added from the
+    # verified primary domain; the twins stay flaggable until
+    # verified live.
+    # L1s / L2s
+    "orderly.network": "Orderly",
+    "uma.xyz": "UMA",
+    "altlayer.io": "AltLayer",
+    "noble.xyz": "Noble",
+    "layerswap.io": "Layerswap",
+    "skip.money": "Skip",
+    # DeFi
+    "kwenta.io": "Kwenta",
+    "perennial.finance": "Perennial",
+    "huma.finance": "Huma Finance",
+    "harvest.finance": "Harvest",
+    "premia.finance": "Premia",
+    "seamlessprotocol.com": "Seamless Protocol",
+    "bancor.network": "Bancor",
+    "abracadabra.money": "Abracadabra",
+    "equilibria.fi": "Equilibria",
+    "backed.fi": "Backed",
+    "originprotocol.com": "Origin Protocol",
+    # DEX / aggregators
+    "ostium.app": "Ostium",
+    "vest.exchange": "Vest",
+    "bluefin.io": "Bluefin",
+    "synfutures.com": "SynFutures",
+    # Infra / data
+    "succinct.xyz": "Succinct",
+    "risczero.com": "RISC Zero",
+    "sourcify.dev": "Sourcify",
+    "getfoundry.sh": "Foundry",
+    "mempool.space": "mempool.space",
+    "mintscan.io": "Mintscan",
+    "ethplorer.io": "Ethplorer",
+    "suiscan.xyz": "SuiScan",
+    "starkscan.co": "Starkscan",
+    # Wallets
+    "leather.io": "Leather",
+    "frontier.xyz": "Frontier",
+    "ctrl.xyz": "Ctrl",
+    "enkrypt.io": "Enkrypt",
+    "frame.sh": "Frame",
+    "taho.xyz": "Taho",
+    "gemwallet.com": "Gem Wallet",
+    "xaman.app": "Xaman",
+    "cosmostation.io": "Cosmostation",
+    # CEXs / custody / on-ramps
+    "uphold.com": "Uphold",
+    "bitgo.com": "BitGo",
+    "fireblocks.com": "Fireblocks",
+    "anchorage.com": "Anchorage Digital",
+    "changelly.com": "Changelly",
+    "simpleswap.io": "SimpleSwap",
+    "changenow.io": "ChangeNOW",
+    "moonpay.com": "MoonPay",
+    "transak.com": "Transak",
+    "mercuryo.io": "Mercuryo",
+    # NFT / gaming
+    "foundation.app": "Foundation",
+    "niftygateway.com": "Nifty Gateway",
+    "hey.xyz": "Hey",
+    "bigtime.gg": "Big Time",
+    "mythicalgames.com": "Mythical Games",
+    "pixels.xyz": "Pixels",
+    "parallel.life": "Parallel",
+    "staratlas.com": "Star Atlas",
+    # Security
+    "salusec.io": "Salus",
+    "beosin.com": "Beosin",
+    "certora.com": "Certora",
+    "hypernative.io": "Hypernative",
+    "solidityscan.com": "SolidityScan",
+    "walletguard.app": "WalletGuard",
+    "webacy.com": "Webacy",
+    "pashov.net": "Pashov",
+    # Media / DAOs / payments
+    "bankless.com": "Bankless",
+    "decrypt.co": "Decrypt",
+    "blockworks.co": "Blockworks",
+    "shapeshift.com": "ShapeShift",
+    "juicebox.money": "Juicebox",
+    "cointelegraph.com": "Cointelegraph",
+    "bitpay.com": "BitPay",
+    "opennode.com": "OpenNode",
+    "banxa.com": "Banxa",
+    "rotki.com": "Rotki",
 }
 
 # Registrable domains that share a brand word with a crypto project but
@@ -883,6 +1015,47 @@ BRAND_COLLISIONS = {
     "enso.com": {"enso"},
     "gravity.com": {"gravity"},
     "desmos.com": {"desmos"},
+    # Added 2026-12-11 (v1.1.1), all verified live the same day
+    # (HTTP 200, real content): noble.com = Noble Supply (defense
+    # logistics), skip.com = Skip, perennial.com = Perennial
+    # (wealth management), huma.com = Huma, premia.com = Banco
+    # Popular PREMIA, bancor.com = Bancor (accounting firm),
+    # equilibria.com = Equilibria (personality), leather.com =
+    # San Diego Leather Jacket Factory, frontier.com = Frontier
+    # Communications, ctrl.com = CTRL (ERP), cosmostation.com =
+    # Cosmostation (cosmetics), hey.com = Basecamp Hey,
+    # pixels.com = Pixels (art marketplace), salusec.com =
+    # Salusec BV, juicebox.com = Juicebox (AI recruiting),
+    # sourcify.com = Sourcify (manufacturing), frame.com =
+    # FRAME (dev-tools startup). Deliberately NOT listed:
+    # orderly.com / bigtime.com (placeholder pages), backed.com /
+    # suiscan.com / xaman.com / parallel.com / getfoundry.com /
+    # altlayer.com (empty or single-word pages, unverified),
+    # taho.com / abracadabra.com / layerswap.com (for-sale or
+    # acquisition-inquiry pages — flagging them is correct, not a
+    # false positive, per the golem.com / treasure.com rule),
+    # uma.com / kwenta.com / harvest.com / vest.com / mempool.com /
+    # simpleswap.com / mercuryo.com / foundation.com / decrypt.com /
+    # walletguard.com / starkscan.com (unreachable from here,
+    # unverified), bluefin.com / succinct.com / hypernative.com
+    # (Cloudflare-challenged, unverified).
+    "noble.com": {"noble"},
+    "skip.com": {"skip"},
+    "perennial.com": {"perennial"},
+    "huma.com": {"huma"},
+    "premia.com": {"premia"},
+    "bancor.com": {"bancor"},
+    "equilibria.com": {"equilibria"},
+    "leather.com": {"leather"},
+    "frontier.com": {"frontier"},
+    "ctrl.com": {"ctrl"},
+    "cosmostation.com": {"cosmostation"},
+    "hey.com": {"hey"},
+    "pixels.com": {"pixels"},
+    "salusec.com": {"salusec"},
+    "juicebox.com": {"juicebox"},
+    "sourcify.com": {"sourcify"},
+    "frame.com": {"frame"},
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -987,6 +1160,20 @@ SUSPICIOUS_TLDS = {
     "discount", "promo", "porn", "rip", "delivery", "events",
     "expert", "flights", "fund", "gifts", "news", "pet", "tax",
     "tips", "tours", "voyage",
+    # Additions 2026-12-11 (v1.1.1): cheap bulk-registration TLDs
+    # that recur in 2026 phishing/giveaway reports — .exchange/
+    # .finance/.money/.cash/.credit/.loans (fake-exchange and
+    # fake-finance/loan pages), .market (fake-market pages),
+    # .gift (fake-gift claims, same class as .gifts), .coupons/
+    # .gives/.gratis/.bargains (promo/coupon TLDs that recur in
+    # fake-giveaway domains), .dating/.singles/.chat/.webcam
+    # (cheap social/dating TLDs used in fake-support and romance-
+    # scam pages). Deliberately NOT added: .zone/.network —
+    # still major legitimate namespaces and home to real crypto
+    # projects; .app/.dev — major legitimate developer namespaces.
+    "exchange", "finance", "money", "cash", "credit", "loans",
+    "market", "gift", "coupons", "dating", "singles", "chat",
+    "gives", "gratis", "bargains", "webcam",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -1076,6 +1263,24 @@ SCAM_WORDS = {
     "signature", "bind", "linking", "check", "checking",
     "claiming", "airdrops", "giveaways", "drops", "faucet",
     "testnet", "mainnet", "withdraw", "withdrawal", "payout",
+    # Added 2026-12-11 (v1.1.1): the wording airdrop/wallet scams
+    # now use for fake unclaimed-allocation, vesting, redeem and
+    # instant-payout claim pages — "unclaimed"/"claimable" (fake
+    # unclaimed-allocation pages), "vesting"/"unlocking"/"release"
+    # (fake vesting/unlock claims), "harvest"/"redeem"/
+    # "redemption"/"collect"/"receive" (fake harvest-your-rewards
+    # pages), "grab"/"instant" (fake instant-grab claims),
+    # "guaranteed"/"fortune"/"treasure"/"riches" (fake guaranteed-
+    # payout pages), "challenge"/"contest"/"draw"/"bounty" (fake
+    # challenge/contest/draw claims). Same glued-brand rule as
+    # above. Deliberately NOT added: "buy" — too generic as a
+    # glued remainder (a brand glued to "buy" is as likely a real
+    # shop name as a scam page); "swap" (still a real DEX naming
+    # pattern — see v1.0.7 note).
+    "unclaimed", "claimable", "vesting", "unlocking", "release",
+    "harvest", "redeem", "redemption", "collect", "receive",
+    "grab", "instant", "guaranteed", "fortune", "treasure",
+    "challenge", "contest", "draw", "riches", "bounty",
 }
 
 URL_SHORTENERS = {
@@ -1234,15 +1439,22 @@ def glued_remainder_is_scam(rem):
     The call site only passes remainders whose brand-adjacent
     character is alphanumeric: a hyphen between brand and remainder
     ("bluesky-claim") means separate words, not glue.
+    BUG fixed in v1.1.1: the v1.1.0 rule only allowed junk on ONE
+    side of the scam word, so junk on BOTH sides slipped through —
+    uniswapxclaim1.xyz scored 25 (no brand flag) while
+    uniswapxclaim.xyz and uniswapclaim1.xyz were both caught at 45,
+    and a scammer only had to wrap the scam word in one junk
+    character on each side. A scam word now also counts when it sits
+    inside the remainder with at most 2 junk characters in TOTAL
+    ("xclaim1", "1airdrop2"), which subsumes the one-sided rule.
+    The 2-junk cap still holds: "airdropper" (3 junk) stays clean.
     """
     if rem in SCAM_WORDS:
         return True
     for w in SCAM_WORDS:
         if len(w) < 4:
             continue
-        if rem.startswith(w) and len(rem) - len(w) <= 2:
-            return True
-        if rem.endswith(w) and len(rem) - len(w) <= 2:
+        if w in rem and len(rem) - len(w) <= 2:
             return True
     return False
 

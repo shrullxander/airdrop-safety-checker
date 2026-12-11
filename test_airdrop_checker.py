@@ -997,6 +997,164 @@ class UrlTestCase(unittest.TestCase):
         r = ac.check_url("https://uniswap.sonic.com")
         self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
 
+    def test_v111_new_official_domains_trusted(self):
+        for url in ("https://orderly.network", "https://uma.xyz",
+                    "https://altlayer.io", "https://noble.xyz",
+                    "https://layerswap.io", "https://skip.money",
+                    "https://kwenta.io", "https://perennial.finance",
+                    "https://huma.finance", "https://harvest.finance",
+                    "https://premia.finance",
+                    "https://seamlessprotocol.com",
+                    "https://bancor.network",
+                    "https://abracadabra.money",
+                    "https://equilibria.fi", "https://backed.fi",
+                    "https://originprotocol.com",
+                    "https://ostium.app", "https://vest.exchange",
+                    "https://bluefin.io", "https://synfutures.com",
+                    "https://succinct.xyz", "https://risczero.com",
+                    "https://sourcify.dev", "https://getfoundry.sh",
+                    "https://mempool.space", "https://mintscan.io",
+                    "https://ethplorer.io", "https://suiscan.xyz",
+                    "https://starkscan.co",
+                    "https://leather.io", "https://frontier.xyz",
+                    "https://ctrl.xyz", "https://enkrypt.io",
+                    "https://frame.sh", "https://taho.xyz",
+                    "https://gemwallet.com", "https://xaman.app",
+                    "https://cosmostation.io",
+                    "https://uphold.com", "https://bitgo.com",
+                    "https://fireblocks.com", "https://anchorage.com",
+                    "https://changelly.com", "https://simpleswap.io",
+                    "https://changenow.io", "https://moonpay.com",
+                    "https://transak.com", "https://mercuryo.io",
+                    "https://foundation.app",
+                    "https://niftygateway.com", "https://hey.xyz",
+                    "https://bigtime.gg", "https://mythicalgames.com",
+                    "https://pixels.xyz", "https://parallel.life",
+                    "https://staratlas.com",
+                    "https://salusec.io", "https://beosin.com",
+                    "https://certora.com", "https://hypernative.io",
+                    "https://solidityscan.com",
+                    "https://walletguard.app", "https://webacy.com",
+                    "https://pashov.net",
+                    "https://bankless.com", "https://decrypt.co",
+                    "https://blockworks.co", "https://shapeshift.com",
+                    "https://juicebox.money",
+                    "https://cointelegraph.com", "https://bitpay.com",
+                    "https://opennode.com", "https://banxa.com",
+                    "https://rotki.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
+    def test_v111_new_suspicious_tlds(self):
+        for tld in ("exchange", "finance", "money", "cash",
+                    "credit", "loans", "market", "gift", "coupons",
+                    "dating", "singles", "chat", "gives", "gratis",
+                    "bargains", "webcam"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
+    def test_new_scam_words_glued_v111(self):
+        # v1.1.1: "unclaimed" / "claimable" / "vesting" /
+        # "unlocking" / "release" / "harvest" / "redeem" /
+        # "redemption" / "collect" / "receive" / "grab" /
+        # "instant" / "guaranteed" / "fortune" / "treasure" /
+        # "challenge" / "contest" / "draw" / "riches" /
+        # "bounty" are the wording airdrop/wallet scams now use
+        # for fake unclaimed-allocation, vesting, redeem and
+        # instant-payout claim pages — a brand glued to one of
+        # them is a scam pattern.
+        for url in ("https://uniswapunclaimed.com",
+                    "https://uniswapclaimable.xyz",
+                    "https://ensvesting.com",
+                    "https://uniswapunlocking.xyz",
+                    "https://uniswaprelease.com",
+                    "https://ensredeem.xyz",
+                    "https://uniswapredemption.com",
+                    "https://uniswapcollect.xyz",
+                    "https://ensreceive.com",
+                    "https://uniswapgrab.xyz",
+                    "https://uniswapinstant.com",
+                    "https://ensfortune.xyz",
+                    "https://uniswaptreasure.com",
+                    "https://uniswapchallenge.xyz",
+                    "https://enscontest.com",
+                    "https://uniswapdraw.xyz",
+                    "https://uniswapriches.com",
+                    "https://ensbounty.xyz",
+                    "https://uniswapharvest.xyz",
+                    "https://uniswapguaranteed.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
+    def test_glued_brand_both_sides_junk_v111(self):
+        # v1.1.1 bug fix: the v1.1.0 rule only allowed junk on ONE
+        # side of the scam word, so junk on BOTH sides slipped
+        # through — uniswapxclaim1.xyz scored 25 (no brand flag)
+        # while uniswapxclaim.xyz and uniswapclaim1.xyz were both
+        # caught at 45. A scam word now counts when it sits inside
+        # the remainder with at most 2 junk characters in TOTAL.
+        # The 2-junk cap still holds: "airdropper" (3 junk) and
+        # "xclaim12" (3 junk) stay clean.
+        for url in ("https://uniswapxclaim1.xyz",
+                    "https://uniswap1xclaim.xyz",
+                    "https://uniswapxairdrop2.xyz",
+                    "https://claim1xuniswap.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+        for url in ("https://uniswapairdropper.com",
+                    "https://uniswapxclaim12.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+
+    def test_brand_collision_domains_v111(self):
+        # v1.1.1: these registrable domains share a brand word with
+        # a newly added official domain but belong to a different,
+        # established company (Noble Supply, Skip, Perennial wealth
+        # management, Huma, Banco Popular PREMIA, Bancor accounting,
+        # Equilibria personality, San Diego Leather Jacket Factory,
+        # Frontier Communications, CTRL ERP, Cosmostation cosmetics,
+        # Basecamp Hey, Pixels art marketplace, Salusec BV, Juicebox
+        # AI recruiting, Sourcify manufacturing, FRAME dev-tools).
+        # They must get no brand points and no typo-squat points.
+        # Score is 10: only "link did not resolve" (mocked
+        # offline). They are still NOT trusted — none is in
+        # KNOWN_OFFICIAL — so the verdict is caution.
+        for url in ("https://noble.com", "https://skip.com",
+                    "https://perennial.com", "https://huma.com",
+                    "https://premia.com", "https://bancor.com",
+                    "https://equilibria.com", "https://leather.com",
+                    "https://frontier.com", "https://ctrl.com",
+                    "https://cosmostation.com", "https://hey.com",
+                    "https://pixels.com", "https://salusec.com",
+                    "https://juicebox.com", "https://sourcify.com",
+                    "https://frame.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "typo-squat"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "possible typo-squat"), 0, r["flags"])
+                self.assertEqual(r["score"], 10, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "caution")
+        # The exemption is surgical: the same brand word on a
+        # different registrable domain is still flagged...
+        for url in ("https://noble-claim.com", "https://skip-airdrop.com",
+                    "https://hey-claim.xyz", "https://frame-claim.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+        # ...and a different brand in a subdomain of a collision
+        # domain is still flagged.
+        r = ac.check_url("https://uniswap.noble.com")
+        self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+
     def test_v108_new_suspicious_tlds(self):
         for tld in ("systems", "global", "international", "homes",
                     "city", "earth", "center", "company", "group",
@@ -1314,13 +1472,13 @@ class HelperTestCase(unittest.TestCase):
         self.assertEqual(ac.registrable_domain("uniswap.org"), "uniswap.org")
         self.assertEqual(ac.registrable_domain("www.bit.ly"), "bit.ly")
 
-    def test_v110_list_sizes(self):
-        # Pin the v1.1.0 list sizes so a future edit that silently
+    def test_v111_list_sizes(self):
+        # Pin the v1.1.1 list sizes so a future edit that silently
         # drops entries (or a bad merge) fails loudly here instead.
-        self.assertEqual(len(ac.KNOWN_OFFICIAL), 625)
-        self.assertEqual(len(ac.SUSPICIOUS_TLDS), 153)
-        self.assertEqual(len(ac.SCAM_WORDS), 117)
-        self.assertEqual(len(ac.BRAND_COLLISIONS), 31)
+        self.assertEqual(len(ac.KNOWN_OFFICIAL), 700)
+        self.assertEqual(len(ac.SUSPICIOUS_TLDS), 169)
+        self.assertEqual(len(ac.SCAM_WORDS), 137)
+        self.assertEqual(len(ac.BRAND_COLLISIONS), 48)
 
     def test_glued_remainder_is_scam(self):
         self.assertTrue(ac.glued_remainder_is_scam("claim"))
@@ -1329,12 +1487,18 @@ class HelperTestCase(unittest.TestCase):
         self.assertTrue(ac.glued_remainder_is_scam("2xairdrop"))
         self.assertTrue(ac.glued_remainder_is_scam("x2claim"))
         self.assertTrue(ac.glued_remainder_is_scam("learn"))
+        # v1.1.1: junk on BOTH sides of the scam word (at most 2
+        # junk characters in total) counts too.
+        self.assertTrue(ac.glued_remainder_is_scam("xclaim1"))
+        self.assertTrue(ac.glued_remainder_is_scam("1airdrop2"))
+        self.assertTrue(ac.glued_remainder_is_scam("xairdrop2"))
         self.assertFalse(ac.glued_remainder_is_scam("data"))
         self.assertFalse(ac.glued_remainder_is_scam("on"))
         self.assertFalse(ac.glued_remainder_is_scam("crafters"))
         self.assertFalse(ac.glued_remainder_is_scam("ing"))
         self.assertFalse(ac.glued_remainder_is_scam("swap"))
         self.assertFalse(ac.glued_remainder_is_scam("airdropper"))
+        self.assertFalse(ac.glued_remainder_is_scam("xclaim12"))
 
 
 # --- contract mode (mocked RPC / Sourcify / Blockscout) ----------------------
