@@ -21,11 +21,11 @@ import re
 import sys
 import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import requests
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -927,6 +927,137 @@ KNOWN_OFFICIAL = {
     "opennode.com": "OpenNode",
     "banxa.com": "Banxa",
     "rotki.com": "Rotki",
+    # Added 2026-12-12 (v1.1.2) — chains/gaming, DeFi, infra/data,
+    # CEXs/payments/TradFi issuers, funds/market makers, wallets,
+    # security/oracles/AI. Every entry below is the project's real
+    # official domain (verified live the same day: DNS resolves and
+    # HTTPS answers 200 with the project's own title/content);
+    # adding one also extends typo-squat and brand-abuse coverage.
+    # Collision checks done the same day: the .com twin of several
+    # of these is a different, established company (boba.com = Boba
+    # baby carriers, rootstock.com = Rootstock Software ERP,
+    # telos.com = Telos identity solutions, lista.com = LISTA
+    # industrial equipment, lombard.com = Lombard Asset Finance,
+    # stader.com = StaderArt blog, echelon.com = EnOcean,
+    # amnis.com = Cytek Biosciences, turbos.com = OEM turbos,
+    # aftermath.com = Aftermath cleanup services, chorus.com =
+    # Chorus AI employees, wagmi.com = Wagmi DEX, particle.com =
+    # Beckman Coulter, ponder.com = Ponder sports flooring,
+    # strike.com = STRIKE lifestyle brand, blink.com = Amazon
+    # Blink, fold.com = Amicus Therapeutics) — all verified live
+    # 2026-12-12 and added to BRAND_COLLISIONS below, so the real
+    # site is not flagged. The .com twin of several others is the
+    # project itself or a redirect to it (coinswitch.com ->
+    # coinswitch.co, fedimint.com -> fedimint.org) — no collision
+    # needed. Parked/for-sale/coming-soon twins (stakewise.com,
+    # zerodev.com, nunchuk.com, solidity.com, joule.com,
+    # polychain.com) and empty placeholder twins (naviprotocol.com,
+    # thala.com, viem.com, pimlico.com, zaif.com, relai.com,
+    # cashu.com, railgun.com, witnet.com, virtuals.com) are
+    # deliberately NOT exempted — flagging a parked page that
+    # borrows a project brand is correct, not a false positive.
+    # Dropped after live checks: morph.network / goat.network /
+    # waxp.io / archway.io / polynomial.fi / ipor.io /
+    # contango.xyz / dolomite.io / wildcat.finance / hibachi.xyz /
+    # cetus.zone / scallop.io / haedal.xyz / biconomy.io /
+    # paradigm.xyz / multicoin.capital / tellor.io / elfi.xyz /
+    # panora.exchange / drpc.org (the project site is live, but
+    # its .com brand twin is unreachable or bot-challenged from
+    # here, so it cannot be verified as a real company, a parked
+    # page, or the project itself — skipped rather than risk
+    # false-positiving a real site), persistence.one / saga.xyz /
+    # usecorn.com (domain repurposed: now an AI-employees
+    # business / character-AI app / members' card club, not the
+    # crypto project), penpie.xyz (for sale), elixir.xyz (404
+    # GitHub Pages), mintify.xyz (530 origin DNS error),
+    # kroma.network (coming-soon placeholder), harpie.io (still
+    # an unrelated gambling page), artemis.xyz (redirects to an
+    # investing app, not the crypto analytics site), dawninternet
+    # .com (redirects to an unrelated RWA protocol),
+    # avantisfi.com (redirects to veranta.xyz — rebranded, twin
+    # unverified), a16zcrypto.com (redirects to a16zfrontier.com).
+    # Chains / gaming
+    "apechain.com": "ApeChain",
+    "stepn.com": "STEPN",
+    "gunzilla.com": "Gunzilla",
+    "boba.network": "Boba Network",
+    "rootstock.io": "Rootstock",
+    "socios.com": "Socios",
+    "telos.net": "Telos",
+    "vaulta.com": "Vaulta",
+    "aurory.io": "Aurory",
+    "wemix.com": "WEMIX",
+    "zentry.com": "Zentry",
+    "sorare.com": "Sorare",
+    # DeFi / staking / trading
+    "lista.org": "Lista DAO",
+    "chainbase.com": "Chainbase",
+    "lombard.finance": "Lombard",
+    "staderlabs.com": "Stader",
+    "echelon.market": "Echelon",
+    "joule.finance": "Joule",
+    "amnis.finance": "Amnis",
+    "envio.dev": "Envio",
+    "everstake.com": "Everstake",
+    "geckoterminal.com": "GeckoTerminal",
+    "turbos.finance": "Turbos",
+    "aftermath.finance": "Aftermath",
+    "naviprotocol.io": "NAVI Protocol",
+    "moonshot.com": "Moonshot",
+    "bonkbot.io": "BonkBot",
+    "thala.fi": "Thala",
+    "stakewise.io": "StakeWise",
+    "chorus.one": "Chorus One",
+    # Infra / data / dev tools
+    "oklink.com": "OKLink",
+    "soliditylang.org": "Solidity",
+    "wagmi.sh": "wagmi",
+    "viem.sh": "viem",
+    "rainbowkit.com": "RainbowKit",
+    "litprotocol.com": "Lit Protocol",
+    "particle.network": "Particle",
+    "ponder.sh": "Ponder",
+    "pimlico.io": "Pimlico",
+    "zerodev.app": "ZeroDev",
+    "publicnode.com": "PublicNode",
+    "coinglass.com": "CoinGlass",
+    # CEXs / payments / TradFi issuers
+    "weex.com": "WEEX",
+    "pintu.co.id": "Pintu",
+    "mudrex.com": "Mudrex",
+    "coinswitch.co": "CoinSwitch",
+    "zaif.jp": "Zaif",
+    "paymium.com": "Paymium",
+    "relai.app": "Relai",
+    "strike.me": "Strike",
+    "venmo.com": "Venmo",
+    "stripe.com": "Stripe",
+    "blackrock.com": "BlackRock",
+    "fidelity.com": "Fidelity",
+    # Funds / market makers
+    "electriccapital.com": "Electric Capital",
+    "polychain.capital": "Polychain",
+    "dragonfly.com": "Dragonfly",
+    "wintermute.com": "Wintermute",
+    "keyrock.com": "Keyrock",
+    "jumpcrypto.com": "Jump Crypto",
+    # Wallets / Bitcoin
+    "reown.com": "Reown",
+    "walletofsatoshi.com": "Wallet of Satoshi",
+    "blink.sv": "Blink",
+    "nunchuk.io": "Nunchuk",
+    "foldapp.com": "Fold",
+    "coldcard.com": "COLDCARD",
+    "cashu.space": "Cashu",
+    "fedimint.org": "Fedimint",
+    # Security / oracles / AI
+    "halborn.com": "Halborn",
+    "cyberscope.io": "Cyberscope",
+    "nexusmutual.io": "Nexus Mutual",
+    "railgun.org": "RAILGUN",
+    "witnet.io": "Witnet",
+    "virtuals.io": "Virtuals Protocol",
+    "aethir.com": "Aethir",
 }
 
 # Registrable domains that share a brand word with a crypto project but
@@ -1056,6 +1187,58 @@ BRAND_COLLISIONS = {
     "juicebox.com": {"juicebox"},
     "sourcify.com": {"sourcify"},
     "frame.com": {"frame"},
+    # Added 2026-12-12 (v1.1.2), all verified live the same day
+    # (HTTP 200, real content, or a redirect to the real company):
+    # boba.com = Boba (baby carriers), rootstock.com = Rootstock
+    # Software (ERP), telos.com = Telos (identity solutions),
+    # lista.com = LISTA (industrial equipment), lombard.com =
+    # Lombard Asset Finance (redirects to lombard.co.uk),
+    # stader.com = StaderArt (blog), echelon.com = EnOcean
+    # (redirect), amnis.com = Cytek Biosciences (redirect),
+    # turbos.com = OEM turbos, aftermath.com = Aftermath
+    # (cleanup services), chorus.com = Chorus (AI employees),
+    # wagmi.com = Wagmi (a DEX, not the wagmi library),
+    # particle.com = Beckman Coulter (redirect), ponder.com =
+    # Ponder (sports flooring), strike.com = STRIKE (lifestyle
+    # brand), blink.com = Amazon Blink (redirects to
+    # blinkforhome.com), fold.com = Amicus Therapeutics
+    # (redirect). Deliberately NOT listed: stakewise.com /
+    # zerodev.com / nunchuk.com / solidity.com / joule.com /
+    # polychain.com (parked, for-sale or coming-soon pages —
+    # flagging them is correct, not a false positive, per the
+    # golem.com / treasure.com rule above), naviprotocol.com /
+    # thala.com / viem.com / pimlico.com / zaif.com / relai.com /
+    # cashu.com / railgun.com / witnet.com / virtuals.com /
+    # bonkbot.com / bobanetwork.com / listadao.com /
+    # chorusone.com / virtualsprotocol.com (empty placeholder
+    # pages, unverified), morph.com / goat.com / wax.com /
+    # archway.com / polynomial.com / ipor.com / contango.com /
+    # dolomite.com / wildcat.com / hibachi.com / cetus.com /
+    # scallop.com / haedal.com / biconomy.com / paradigm.com /
+    # multicoin.com / tellor.com / elfi.com / panora.com /
+    # drpc.com / particlenetwork.com / joulefinance.com /
+    # amnisfinance.com (unreachable or bot-challenged from here,
+    # unverified) — their projects were skipped from
+    # KNOWN_OFFICIAL instead, or listed under a shorter display
+    # name so the unverified twin is not a brand token (Particle,
+    # Polychain, Joule, Amnis).
+    "boba.com": {"boba"},
+    "rootstock.com": {"rootstock"},
+    "telos.com": {"telos"},
+    "lista.com": {"lista"},
+    "lombard.com": {"lombard"},
+    "stader.com": {"stader"},
+    "echelon.com": {"echelon"},
+    "amnis.com": {"amnis"},
+    "turbos.com": {"turbos"},
+    "aftermath.com": {"aftermath"},
+    "chorus.com": {"chorus"},
+    "wagmi.com": {"wagmi"},
+    "particle.com": {"particle"},
+    "ponder.com": {"ponder"},
+    "strike.com": {"strike"},
+    "blink.com": {"blink"},
+    "fold.com": {"fold"},
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -1174,6 +1357,24 @@ SUSPICIOUS_TLDS = {
     "exchange", "finance", "money", "cash", "credit", "loans",
     "market", "gift", "coupons", "dating", "singles", "chat",
     "gives", "gratis", "bargains", "webcam",
+    # Additions 2026-12-12 (v1.1.2): cheap bulk-registration TLDs
+    # that recur in 2026 phishing/giveaway reports — .insurance/
+    # .investments/.financial/.mortgage (fake-finance and
+    # fake-insurance pages, same class as .finance/.credit),
+    # .travel/.rentals/.holiday/.properties (cheap travel and
+    # property TLDs used in fake-ticket and fake-listing domains,
+    # same class as .flights/.tours), .attorney/.lawyer/.clinic/
+    # .fitness (cheap professional-service TLDs used in
+    # fake-support pages), .photography/.camera (media TLDs,
+    # same class as .photo/.photos), .mobi/.name (legacy cheap
+    # bulk-registration TLDs). Deliberately NOT added:
+    # .zone/.network — still major legitimate namespaces and
+    # home to real crypto projects; .capital — home of
+    # polychain.capital, a known official domain here.
+    "mobi", "name", "travel", "rentals", "holiday", "properties",
+    "mortgage", "insurance", "investments", "financial",
+    "attorney", "lawyer", "clinic", "fitness", "photography",
+    "camera",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -1281,6 +1482,25 @@ SCAM_WORDS = {
     "harvest", "redeem", "redemption", "collect", "receive",
     "grab", "instant", "guaranteed", "fortune", "treasure",
     "challenge", "contest", "draw", "riches", "bounty",
+    # Added 2026-12-12 (v1.1.2): the wording airdrop/wallet scams
+    # now use for fake seed-phrase, permit-signing, token-launch
+    # and fake-support claim pages — "mnemonic"/"passphrase"/
+    # "keystore"/"seedphrase" (fake seed-phrase restore pages,
+    # the glued forms of the v1.0.9 "seed"/"phrase" words),
+    # "permit"/"allowance"/"revoke"/"signing" (fake permit and
+    # allowance-revoke signing pages), "tge"/"ido"/"launchpad"/
+    # "listing"/"launch" (fake token-generation-event and
+    # launchpad claim pages), "campaign"/"missions" (fake
+    # campaign/mission claim pages), "portal"/"helpdesk"/
+    # "hotline" (fake support-portal pages), "download"/
+    # "extension" (fake wallet download/extension pages). Same
+    # glued-brand rule as above. Deliberately NOT added: "buy"
+    # (still too generic — see v1.1.1 note); "swap" (still a
+    # real DEX naming pattern — see v1.0.7 note).
+    "mnemonic", "passphrase", "keystore", "seedphrase",
+    "permit", "allowance", "revoke", "signing", "tge", "ido",
+    "launchpad", "listing", "launch", "campaign", "missions",
+    "portal", "helpdesk", "hotline", "download", "extension",
 }
 
 URL_SHORTENERS = {
@@ -1591,6 +1811,34 @@ def check_url(raw_url):
             notes.append(f"Subdomain of the official domain: {host}.")
         return {"target": url, "host": host, "score": 0, "level": "LOW",
                 "flags": [], "notes": notes, "verdict": "trusted"}
+
+    # --- brand impersonation in the URL userinfo ---------------------------
+    # BUG fixed in v1.1.2: everything before the "@" in a URL is
+    # userinfo, not the host — a browser visiting
+    # https://uniswap.org@evil-example.com/claim goes to
+    # evil-example.com, but the link *reads* as uniswap.org. The
+    # brand check below only scanned the host, so that URL scored
+    # LOW (10, only the mocked-unreachable points; a resolving
+    # old domain scored 0) while uniswap-claim-free.xyz was
+    # caught. Userinfo that names a known official domain or
+    # brand is now flagged as impersonation. Plain userinfo with
+    # no brand in it (user:pass@host) is not flagged, and
+    # userinfo on the official domain itself
+    # (https://example.com@uniswap.org/) stays trusted — the
+    # early return above already handled it, and the browser
+    # really does go to uniswap.org there.
+    username = unquote(parsed.username or "").lower()
+    if username:
+        for known, name in KNOWN_OFFICIAL.items():
+            brands = {b for b in
+                      (known.split(".")[0],
+                       name.lower().replace(" ", "").replace(".", ""))
+                      if len(b) >= 2}
+            if known in username or username in brands:
+                flag(35, f"URL puts '{username}' before the '@' — that "
+                         f"is userinfo, not the site; a browser "
+                         f"actually visits {host}, not {name} ({known}).")
+                break
 
     # --- structural red flags ----------------------------------------------
     if parsed.scheme == "http":

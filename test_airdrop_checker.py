@@ -1155,6 +1155,172 @@ class UrlTestCase(unittest.TestCase):
         r = ac.check_url("https://uniswap.noble.com")
         self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
 
+    def test_v112_new_official_domains_trusted(self):
+        for url in ("https://apechain.com", "https://stepn.com",
+                    "https://gunzilla.com", "https://boba.network",
+                    "https://rootstock.io", "https://socios.com",
+                    "https://telos.net", "https://vaulta.com",
+                    "https://aurory.io", "https://wemix.com",
+                    "https://zentry.com", "https://sorare.com",
+                    "https://lista.org", "https://chainbase.com",
+                    "https://lombard.finance",
+                    "https://staderlabs.com",
+                    "https://echelon.market", "https://joule.finance",
+                    "https://amnis.finance", "https://envio.dev",
+                    "https://everstake.com",
+                    "https://geckoterminal.com",
+                    "https://turbos.finance",
+                    "https://aftermath.finance",
+                    "https://naviprotocol.io", "https://moonshot.com",
+                    "https://bonkbot.io", "https://thala.fi",
+                    "https://stakewise.io", "https://chorus.one",
+                    "https://oklink.com", "https://soliditylang.org",
+                    "https://wagmi.sh", "https://viem.sh",
+                    "https://rainbowkit.com",
+                    "https://litprotocol.com",
+                    "https://particle.network", "https://ponder.sh",
+                    "https://pimlico.io", "https://zerodev.app",
+                    "https://publicnode.com", "https://coinglass.com",
+                    "https://weex.com", "https://pintu.co.id",
+                    "https://mudrex.com", "https://coinswitch.co",
+                    "https://zaif.jp", "https://paymium.com",
+                    "https://relai.app", "https://strike.me",
+                    "https://venmo.com", "https://stripe.com",
+                    "https://blackrock.com", "https://fidelity.com",
+                    "https://electriccapital.com",
+                    "https://polychain.capital",
+                    "https://dragonfly.com",
+                    "https://wintermute.com", "https://keyrock.com",
+                    "https://jumpcrypto.com", "https://reown.com",
+                    "https://walletofsatoshi.com",
+                    "https://blink.sv", "https://nunchuk.io",
+                    "https://foldapp.com", "https://coldcard.com",
+                    "https://cashu.space", "https://fedimint.org",
+                    "https://halborn.com", "https://cyberscope.io",
+                    "https://nexusmutual.io", "https://railgun.org",
+                    "https://witnet.io", "https://virtuals.io",
+                    "https://aethir.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(r["score"], 0, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "trusted")
+
+    def test_v112_new_suspicious_tlds(self):
+        for tld in ("mobi", "name", "travel", "rentals", "holiday",
+                    "properties", "mortgage", "insurance",
+                    "investments", "financial", "attorney",
+                    "lawyer", "clinic", "fitness", "photography",
+                    "camera"):
+            with self.subTest(tld=tld):
+                r = ac.check_url(f"https://example-airdrop.{tld}")
+                self.assertEqual(flag_points(r, "abused in phishing"), 15, r["flags"])
+
+    def test_new_scam_words_glued_v112(self):
+        # v1.1.2: "mnemonic" / "passphrase" / "keystore" /
+        # "seedphrase" / "permit" / "allowance" / "revoke" /
+        # "signing" / "tge" / "ido" / "launchpad" / "listing" /
+        # "launch" / "campaign" / "missions" / "portal" /
+        # "helpdesk" / "hotline" / "download" / "extension" are
+        # the wording airdrop/wallet scams now use for fake
+        # seed-phrase, permit-signing, token-launch and
+        # fake-support claim pages — a brand glued to one of
+        # them is a scam pattern.
+        for url in ("https://uniswapmnemonic.com",
+                    "https://uniswappassphrase.com",
+                    "https://uniswapkeystore.com",
+                    "https://ensseedphrase.xyz",
+                    "https://uniswappermit.com",
+                    "https://ensallowance.xyz",
+                    "https://uniswaprevoke.com",
+                    "https://uniswapsigning.xyz",
+                    "https://uniswaptge.com",
+                    "https://ensido.xyz",
+                    "https://uniswaplaunchpad.com",
+                    "https://uniswaplisting.xyz",
+                    "https://uniswaplaunch.com",
+                    "https://uniswapcampaign.xyz",
+                    "https://ensmissions.com",
+                    "https://uniswapportal.xyz",
+                    "https://uniswaphelpdesk.com",
+                    "https://uniswaphotline.xyz",
+                    "https://uniswapdownload.com",
+                    "https://metamaskextension.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name inside"), 20, r["flags"])
+
+    def test_userinfo_brand_impersonation_v112(self):
+        # v1.1.2 bug fix: everything before the "@" in a URL is
+        # userinfo, not the host — https://uniswap.org@evil-
+        # example.com/claim reads as uniswap.org but a browser
+        # visits evil-example.com. The brand check only scanned
+        # the host, so it scored LOW (10, only the mocked-
+        # unreachable points). Userinfo naming a known official
+        # domain or brand now flags +35.
+        for url in ("https://uniswap.org@evil-example.com/claim",
+                    "https://metamask.io@secure-login.example.com/",
+                    "https://uniswap@evil-example.com/",
+                    "https://uniswap%2Eorg@evil-example.com/"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "before the '@'"), 35, r["flags"])
+                self.assertEqual(r["level"], "MEDIUM", r)
+        r = ac.check_url("https://uniswap.org@evil-example.xyz/")
+        self.assertEqual(flag_points(r, "before the '@'"), 35, r["flags"])
+        self.assertEqual(r["level"], "HIGH", r)
+        # Plain userinfo with no brand in it is not flagged...
+        r = ac.check_url("https://user:pass@evil-example.com/")
+        self.assertEqual(flag_points(r, "before the '@'"), 0, r["flags"])
+        # ...and userinfo on the official domain itself stays
+        # trusted — the browser really does go to uniswap.org.
+        r = ac.check_url("https://example.com@uniswap.org/")
+        self.assertEqual(r["score"], 0, r)
+        self.assertEqual(r["verdict"], "trusted")
+
+    def test_brand_collision_domains_v112(self):
+        # v1.1.2: these registrable domains share a brand word
+        # with a newly added official domain but belong to a
+        # different, established company (Boba baby carriers,
+        # Rootstock Software, Telos identity, LISTA industrial,
+        # Lombard Asset Finance, StaderArt, EnOcean, Cytek
+        # Biosciences, OEM turbos, Aftermath cleanup, Chorus AI
+        # employees, Wagmi DEX, Beckman Coulter, Ponder flooring,
+        # STRIKE lifestyle, Amazon Blink, Amicus Therapeutics).
+        # They must get no brand points and no typo-squat points.
+        # Score is 10: only "link did not resolve" (mocked
+        # offline). They are still NOT trusted — none is in
+        # KNOWN_OFFICIAL — so the verdict is caution.
+        for url in ("https://boba.com", "https://rootstock.com",
+                    "https://telos.com", "https://lista.com",
+                    "https://lombard.com", "https://stader.com",
+                    "https://echelon.com", "https://amnis.com",
+                    "https://turbos.com", "https://aftermath.com",
+                    "https://chorus.com", "https://wagmi.com",
+                    "https://particle.com", "https://ponder.com",
+                    "https://strike.com", "https://blink.com",
+                    "https://fold.com"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "typo-squat"), 0, r["flags"])
+                self.assertEqual(flag_points(r, "possible typo-squat"), 0, r["flags"])
+                self.assertEqual(r["score"], 10, r)
+                self.assertEqual(r["level"], "LOW")
+                self.assertEqual(r["verdict"], "caution")
+        # The exemption is surgical: the same brand word on a
+        # different registrable domain is still flagged...
+        for url in ("https://boba-claim.com", "https://wagmi-claim.xyz",
+                    "https://strike-claim.com",
+                    "https://blink-airdrop.xyz"):
+            with self.subTest(url=url):
+                r = ac.check_url(url)
+                self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+        # ...and a different brand in a subdomain of a collision
+        # domain is still flagged.
+        r = ac.check_url("https://uniswap.boba.com")
+        self.assertEqual(flag_points(r, "brand name"), 20, r["flags"])
+
     def test_v108_new_suspicious_tlds(self):
         for tld in ("systems", "global", "international", "homes",
                     "city", "earth", "center", "company", "group",
@@ -1472,13 +1638,13 @@ class HelperTestCase(unittest.TestCase):
         self.assertEqual(ac.registrable_domain("uniswap.org"), "uniswap.org")
         self.assertEqual(ac.registrable_domain("www.bit.ly"), "bit.ly")
 
-    def test_v111_list_sizes(self):
-        # Pin the v1.1.1 list sizes so a future edit that silently
+    def test_v112_list_sizes(self):
+        # Pin the v1.1.2 list sizes so a future edit that silently
         # drops entries (or a bad merge) fails loudly here instead.
-        self.assertEqual(len(ac.KNOWN_OFFICIAL), 700)
-        self.assertEqual(len(ac.SUSPICIOUS_TLDS), 169)
-        self.assertEqual(len(ac.SCAM_WORDS), 137)
-        self.assertEqual(len(ac.BRAND_COLLISIONS), 48)
+        self.assertEqual(len(ac.KNOWN_OFFICIAL), 775)
+        self.assertEqual(len(ac.SUSPICIOUS_TLDS), 185)
+        self.assertEqual(len(ac.SCAM_WORDS), 157)
+        self.assertEqual(len(ac.BRAND_COLLISIONS), 65)
 
     def test_glued_remainder_is_scam(self):
         self.assertTrue(ac.glued_remainder_is_scam("claim"))
