@@ -25,7 +25,7 @@ from urllib.parse import unquote, urlparse
 
 import requests
 
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 TIMEOUT = 12
 UA = {"User-Agent": "airdrop-checker/1.0 (+https://github.com/shrullxander/airdrop-safety-checker)"}
 
@@ -1353,6 +1353,148 @@ KNOWN_OFFICIAL = {
     "crystalblockchain.com": "Crystal Intelligence",
     "crystalintelligence.com": "Crystal Intelligence",
     "notabene.id": "Notabene",
+    # Added 2026-12-15 (v1.1.5) — chains/Bitcoin/social,
+    # DeFi/DEX/perps, wallets/hardware, explorers/infra,
+    # media/security. Every entry below is the project's real
+    # official domain (verified live the same day: HTTPS 200
+    # after at most 5 redirects, page title/content naming the
+    # project, not parked / for-sale / repurposed); adding one
+    # also extends typo-squat and brand-abuse coverage. Seven
+    # redirect twins are listed as official too (worldcoin.com
+    # and worldcoin.org both land on world.org, deso.org lands
+    # on deso.com, logx.trade lands on logx.network,
+    # tonkeeper.com lands on keeperwallet.com, fleek.xyz lands
+    # on fleek.sh, squads.so lands on squads.xyz, taostats.com
+    # lands on taostats.io), so the redirecting twin is trusted
+    # instead of flagged for its own brand. Collision checks
+    # done the same day: the .com twin of several of these is a
+    # different, established company (exponent.com = Exponent
+    # engineering consulting, hive.com = Hive project
+    # management, nad.com = NAD supplement news, pontem.com =
+    # Pontem Software, rekt.com = Rekt energy drink, triton.com
+    # = Triton, woo.com redirects to WooCommerce, liquid.com =
+    # Liquid (Quoine), paladin.com redirects to Arkema,
+    # zeus.com redirects to Ivanti, squads.com = Squads) — all
+    # verified live 2026-12-15 and added to BRAND_COLLISIONS
+    # below. Parked/placeholder/for-sale twins (fluxbeam.com,
+    # meson.com, nightly.com, derive.com, d8x.com for sale,
+    # vyper.com for sale) are deliberately NOT exempted. A few
+    # distinctive coined-name twins do not answer HTTPS from
+    # here at all (asigna.com, azuro.com, bullx.com, cetus.com,
+    # chainflip.com, coinsult.com, klever.com, owlto.com,
+    # panora.com, piperx.com, paladinsec.com, tonscan.com,
+    # tronlink.com, shyft.com, solblaze.com, swapkit.com,
+    # fleek.com, pumpbtc.com, goosefx.com) — the coined label
+    # is not a common word an unrelated established company
+    # would share, so the project is listed and the silent twin
+    # stays flaggable. Dropped after live checks: stabble.org
+    # (repurposed to a crypto-casino ranking page),
+    # friend.tech (redirects to a BaseScan address page),
+    # suiet.app (sunsetting notice), blastapi.io (service
+    # deprecation), bevm.io / dawninternet.com / web3.storage /
+    # a16zcrypto.com / artemis.xyz (redirect to a different or
+    # rebranded site), glow.app / paradigm.xyz / manifold.markets
+    # / station.money / usual.money / sun.io / goat.network /
+    # limitless.exchange / overtime.io / gradient.network /
+    # hyperbolic.xyz / dolomite.io / invariant.app / scallop.io
+    # / hibachi.xyz / petra.app / polynomial.fi (common-word
+    # brand whose .com twin is unreachable, bot-challenged or an
+    # unreadable JS shell from here, so it cannot be verified —
+    # skipped rather than risk false-positiving a real site),
+    # save.finance (brand "save" is too common a word to flag as
+    # a token), gas.zip / io.net (brand "gas"/"io" too short and
+    # common), mytonwallet.io (redirects to a rebranded wallet
+    # while mytonwallet.com is a different wallet extension),
+    # cairo-lang.org / bless.network / gmgn.ai / justlend.org /
+    # kiloex.io / nodepay.ai / shrapnel.com / thedefiant.io
+    # (403 bot challenge), grayscale.com / kalshi.com (429
+    # checkpoint), tokocrypto.com (451), xdefi.io (521 origin
+    # down), rekku.com (redirects to a domain marketplace),
+    # anchor-lang.com / animocabrands.com / coindesk.com /
+    # dlnews.com / dragonfly.xyz / hashkey.com / kuru.io /
+    # multicoin.capital / natix.network / osl.com / protos.com /
+    # theblock.co / bitunix.com / tapbit.com (unreachable on two
+    # attempts).
+    # Chains / Bitcoin / social
+    "aptoslabs.com": "Aptos",
+    "ailayer.xyz": "AILayer",
+    "arkadeos.com": "Arkade",
+    "botanixlabs.com": "Botanix",
+    "fractalbitcoin.io": "Fractal Bitcoin",
+    "liquid.net": "Liquid Network",
+    "worldcoin.org": "Worldcoin",
+    "worldcoin.com": "Worldcoin",
+    "deso.org": "DeSo",
+    "deso.com": "DeSo",
+    "hive.io": "Hive",
+    "steemit.com": "Steemit",
+    "peakd.com": "PeakD",
+    "telegram.org": "Telegram",
+    # DeFi / DEX / perps / prediction
+    "asterdex.com": "Aster",
+    "azuro.org": "Azuro",
+    "bullx.io": "BullX",
+    "cetus.zone": "Cetus",
+    "chainflip.io": "Chainflip",
+    "exponent.finance": "Exponent",
+    "fluxbeam.xyz": "FluxBeam",
+    "meson.fi": "Meson",
+    "moonshot.money": "Moonshot",
+    "nad.fun": "nad.fun",
+    "owlto.finance": "Owlto",
+    "panora.exchange": "Panora",
+    "piperx.xyz": "PiperX",
+    "pontem.network": "Pontem",
+    "kyber.network": "Kyber Network",
+    "derive.xyz": "Derive",
+    "pumpbtc.xyz": "PumpBTC",
+    "goosefx.io": "GooseFX",
+    "squads.so": "Squads",
+    "squads.xyz": "Squads",
+    "logx.trade": "LogX",
+    "logx.network": "LogX",
+    "orangex.com": "OrangeX",
+    "nexo.com": "Nexo",
+    "woo.org": "WOO",
+    "renzoprotocol.com": "Renzo",
+    "solblaze.org": "SolBlaze",
+    "soniclabs.com": "Sonic",
+    # Wallets / hardware / Bitcoin services
+    "asigna.io": "Asigna",
+    "fewcha.app": "Fewcha",
+    "klever.io": "Klever",
+    "nightly.app": "Nightly",
+    "ordinalswallet.com": "Ordinals Wallet",
+    "tonkeeper.com": "Tonkeeper",
+    "keeperwallet.com": "Keeper Wallet",
+    "tronlink.org": "TronLink",
+    "zeusln.app": "ZEUS",
+    "coinkite.com": "Coinkite",
+    "cypherock.com": "Cypherock",
+    "ngrave.io": "NGRAVE",
+    "river.com": "River",
+    "swanbitcoin.com": "Swan Bitcoin",
+    # Explorers / infra / data
+    "aptosexplorer.com": "Aptos Explorer",
+    "tonscan.org": "Tonscan",
+    "tonviewer.com": "Tonviewer",
+    "xrpscan.com": "XRPScan",
+    "taostats.io": "Taostats",
+    "taostats.com": "Taostats",
+    "drpc.org": "dRPC",
+    "shyft.to": "Shyft",
+    "triton.one": "Triton",
+    "swapkit.dev": "SwapKit",
+    "biconomy.io": "Biconomy",
+    "fleek.xyz": "Fleek",
+    "fleek.sh": "Fleek",
+    # Media / security
+    "coinbureau.com": "Coin Bureau",
+    "rekt.news": "REKT",
+    "coinsult.net": "Coinsult",
+    "hashlock.com": "Hashlock",
+    "paladinsec.co": "Paladin",
+    "quillaudits.com": "QuillAudits",
 }
 
 # Registrable domains that share a brand word with a crypto project but
@@ -1636,6 +1778,44 @@ BRAND_COLLISIONS = {
     "cryptopunks.com": {"cryptopunks"},
     "framework.com": {"framework"},
     "notabene.com": {"notabene"},
+    # Added 2026-12-15 (v1.1.5), all verified live the same day
+    # (HTTPS 200, real content, or a redirect to the real
+    # company): exponent.com = Exponent (scientific/engineering
+    # consulting), hive.com = Hive (project-management
+    # software), nad.com = NAD.com (supplement/aging news — the
+    # "nad" brand comes from nad.fun), pontem.com = Pontem
+    # Software, rekt.com = Rekt (clean-energy drink),
+    # triton.com = Triton, woo.com redirects to WooCommerce
+    # (the "woo" brand comes from woo.org), liquid.com = Liquid
+    # (Quoine PTE, the old exchange — not the Liquid Network),
+    # paladin.com redirects to Arkema, zeus.com redirects to
+    # Ivanti (the "zeus" brand comes from zeusln.app/zeusln.com),
+    # squads.com = Squads (by Squads). Deliberately NOT listed:
+    # fluxbeam.com / meson.com / nightly.com / derive.com
+    # (empty placeholder pages, unverified), d8x.com / vyper.com
+    # (for-sale pages — flagging them is correct, not a false
+    # positive, per the golem.com / treasure.com rule above),
+    # telegram.com (402 access-restricted, unverified — the
+    # "telegram" brand is distinctive enough that the silent
+    # twin stays flaggable), asigna.com / azuro.com / bullx.com
+    # / cetus.com / chainflip.com / coinsult.com / klever.com /
+    # owlto.com / panora.com / piperx.com / paladinsec.com /
+    # tonscan.com / tronlink.com / shyft.com / solblaze.com /
+    # swapkit.com / fleek.com / pumpbtc.com / goosefx.com (do
+    # not answer HTTPS from here, unverified — their coined
+    # labels are not common words, so their projects were listed
+    # and the silent twins stay flaggable).
+    "exponent.com": {"exponent"},
+    "hive.com": {"hive"},
+    "nad.com": {"nad"},
+    "pontem.com": {"pontem"},
+    "rekt.com": {"rekt"},
+    "triton.com": {"triton"},
+    "woo.com": {"woo"},
+    "liquid.com": {"liquid"},
+    "paladin.com": {"paladin"},
+    "zeus.com": {"zeus"},
+    "squads.com": {"squads"},
 }
 
 # TLDs abused in phishing far more often than average (APWG / Spamhaus /
@@ -1809,6 +1989,27 @@ SUSPICIOUS_TLDS = {
     "boutique", "cafe", "camp", "care", "clothing", "codes",
     "construction", "contact", "courses", "dance", "dental",
     "dog", "equipment", "express", "farm", "forsale",
+    # Additions 2026-12-15 (v1.1.5): cheap bulk-registration
+    # TLDs that recur in 2026 phishing/giveaway reports —
+    # .fans/.football/.show/.movie/.gallery (cheap
+    # entertainment TLDs used in fake-ticket and fake-stream
+    # domains, same class as .tickets/.video/.photo),
+    # .computer/.town/.land/.house/.apartments/.rent (cheap
+    # generic/property TLDs used in fake-listing domains, same
+    # class as .homes/.estate/.rentals), .cards/.style/.shoes
+    # (cheap retail TLDs used in fake-shop domains, same class
+    # as .boutique/.clothing/.fashion), .pizza/.kitchen (cheap
+    # food TLDs used in fake-order domains, same class as
+    # .cafe/.coffee). Deliberately NOT added: .zone/.network —
+    # still major legitimate namespaces and home to real
+    # crypto projects; .media/.social/.software/.security/
+    # .studio — major legitimate namespaces where flagging
+    # would drown the signal; .capital/.markets — home of
+    # known official domains here (polychain.capital,
+    # zeta.markets).
+    "fans", "football", "show", "movie", "gallery",
+    "computer", "town", "land", "house", "apartments",
+    "rent", "cards", "style", "shoes", "pizza", "kitchen",
 }
 
 # Words scammers glue onto a brand to fake a claim page — uniswapclaim,
@@ -1984,6 +2185,32 @@ SCAM_WORDS = {
     "instantwin", "grandprize", "luckydraw", "tokendrop",
     "nftclaim", "publicmint", "tokensale", "signupbonus",
     "welcomebonus", "referralbonus",
+    # Added 2026-12-15 (v1.1.5): the wording airdrop/wallet
+    # scams now use for fake free-airdrop, compound-claim,
+    # bonus and spin claim pages — "freeairdrop"/
+    # "cryptogiveaway"/"tokengiveaway" (fake free-airdrop and
+    # giveaway pages), "claimbonus"/"claimreward"/"bonusdrop"/
+    # "walletclaim"/"officialclaim"/"officialairdrop" (the
+    # compound forms of the v1.0.0 words — a remainder of
+    # "claimbonus" contains "claim" and "bonus" with 5 junk
+    # characters each, so the glued rule's 2-junk cap missed it
+    # until the compound itself was listed), "freecrypto"/
+    # "mintnow" (fake free-crypto and mint-now pages),
+    # "megabonus"/"superbonus"/"dailybonus"/"weeklybonus"
+    # (fake mega/daily bonus claims), "luckyspin"/"freespin"/
+    # "casinobonus" (fake spin-wheel and casino bonus claims),
+    # "genesisdrop"/"ogclaim" (fake genesis/OG allocation
+    # claims). Same glued-brand rule as above. Deliberately
+    # NOT added: "buy" (still too generic — see v1.1.1 note);
+    # "swap" (still a real DEX naming pattern — see v1.0.7
+    # note); "coin" (a brand glued to "coin" is as likely a
+    # real project name as a scam page — see v1.1.3 note).
+    "freeairdrop", "claimbonus", "claimreward", "freecrypto",
+    "cryptogiveaway", "mintnow", "bonusdrop", "tokengiveaway",
+    "walletclaim", "officialclaim", "officialairdrop",
+    "megabonus", "superbonus", "dailybonus", "weeklybonus",
+    "luckyspin", "freespin", "casinobonus", "genesisdrop",
+    "ogclaim",
 }
 
 URL_SHORTENERS = {
@@ -2560,6 +2787,77 @@ def check_url(raw_url):
                     break
             if flagged:
                 break
+            # BUG fixed in v1.1.5: a brand split by a hyphen (or
+            # split across two subdomain labels) slipped through
+            # — uni-swap.com, meta-mask.com and u-n-i-s-w-a-p.com
+            # all scored LOW (10, only the mocked-unreachable
+            # points), uni-swap-claim.xyz and meta-mask-claim.xyz
+            # got no brand points at all (only the .xyz TLD
+            # points), and uni.swap.evil-example.com /
+            # uniswap-org.evil-example.com /
+            # metamask-io.evil-example.com scored LOW too, while
+            # uniswapclaim.xyz (glued) and uniswap-claim.xyz
+            # (whole token) were both caught. Splitting the brand
+            # means no token equals it, the glued check needs the
+            # brand intact inside one token, and the hyphen plus
+            # a different TLD puts the domain more than 2 edits
+            # from the official one, so the typo-squat check
+            # misses it as well. A label whose hyphen/underscore
+            # tokens join back into exactly the brand
+            # ("uni"+"swap", "u"+"n"+"i"+"s"+"w"+"a"+"p"), the
+            # brand plus a scam word / digits / the official TLD
+            # ("uni-swap-claim", "uniswap-org" faking
+            # uniswap.org), or two adjacent labels that join into
+            # the brand ("uni.swap.evil-example.com") now flags.
+            # The joined-remainder requirement is what keeps
+            # ordinary hyphenated labels clean:
+            # knowledge-base.example.com (joined "knowledgebase",
+            # remainder "knowledge" is not a scam word),
+            # bluesky-claim.example.com (joined "blueskyclaim"
+            # neither starts nor ends with "sky") and
+            # uniswap-docs.evil-example.com (remainder "docs")
+            # still get no brand points, as the test pins.
+            # Brands shorter than 4 characters are excluded
+            # (splitting "ens"/"sui"/"sky" into pieces is as
+            # likely an ordinary abbreviation as a lookalike),
+            # official domains return trusted above, and
+            # BRAND_COLLISIONS domains are exempted by the check
+            # at the top of this loop.
+            if len(brand) >= 4:
+                split_hit = False
+                labels = host.split(".")
+                for label in labels:
+                    tokens = [t for t in
+                              re.split(r"[^a-z0-9]+", label) if t]
+                    if len(tokens) < 2:
+                        continue
+                    joined = "".join(tokens)
+                    if joined == brand:
+                        split_hit = True
+                        break
+                    remainders = []
+                    if joined.startswith(brand):
+                        remainders.append(joined[len(brand):])
+                    if joined.endswith(brand):
+                        remainders.append(joined[:-len(brand)])
+                    official_tld = known.rsplit(".", 1)[-1]
+                    if any(rem and (rem.isdigit()
+                                    or rem == official_tld
+                                    or glued_remainder_is_scam(rem))
+                           for rem in remainders):
+                        split_hit = True
+                        break
+                if not split_hit:
+                    for first, second in zip(labels, labels[1:]):
+                        if (first.isalpha() and second.isalpha()
+                                and first + second == brand):
+                            split_hit = True
+                            break
+                if split_hit:
+                    flag(20, f"Uses the {name} brand name inside a different domain ({reg}) — "
+                             f"the real site is {known}.")
+                    flagged = True
+                    break
             if brand in host_labels:
                 flag(20, f"Uses the {name} brand name in a subdomain of a different domain "
                          f"({host}) — the real site is {known}. Check this is an official "
